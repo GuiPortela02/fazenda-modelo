@@ -65,6 +65,7 @@ $consultas = [ordered]@{
     "efeito_qtd_ins_safra"     = 'SUMMARIZECOLUMNS ( dCalendario[AnoSafra], "v", [Efeito quantidade insumos R$] )'
     "identidade_ins_safra_faz" = 'SUMMARIZECOLUMNS ( dCalendario[AnoSafra], dFazenda[cod_fazenda], "v", [Insumos comprados R$] - [Orçado de insumos R$] - [Efeito preço insumos R$] - [Efeito quantidade insumos R$] )'
     "identidade_ins_safra_cult_conta" = 'SUMMARIZECOLUMNS ( dCalendario[AnoSafra], dCultura[cod_cultura], dConta[cod_conta], "v", [Insumos comprados R$] - [Orçado de insumos R$] - [Efeito preço insumos R$] - [Efeito quantidade insumos R$] )'
+    "conciliacao_insumos_erp_safra" = 'SUMMARIZECOLUMNS ( dCalendario[AnoSafra], "v", [Insumos comprados R$] - CALCULATE ( [Insumos sem lançamento no realizado R$], dCalendario[MesFechado] = TRUE () ) - CALCULATE ( [Realizado (meses fechados)], TREATAS ( CALCULATETABLE ( VALUES ( dInsumo[cod_conta] ) ), dConta[cod_conta] ) ) )'
     "insumos_sem_lancamento"   = 'ROW ( "v", [Insumos sem lançamento no realizado R$] )'
     "anp_s10_mt_safra"         = 'SUMMARIZECOLUMNS ( dCalendario[AnoSafra], "v", [Preço ANP diesel S10 MT] )'
     "litros_safra"             = 'SUMMARIZECOLUMNS ( dCalendario[AnoSafra], "v", [Litros de diesel] )'

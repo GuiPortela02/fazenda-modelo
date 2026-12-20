@@ -299,6 +299,8 @@ def esperado(b):
     E["identidade_ins_safra_faz"] = ({}, 0.05)
     E["identidade_ins_safra_cult_conta"] = ({}, 0.05)
 
+    # Conciliação: insumos comprados - insumos sem lançamento = realizado das contas de insumo (tem de dar zero)
+    E["conciliacao_insumos_erp_safra"] = {}
     lanc = real.groupby("id_lancamento").v.sum()
     ids = ins.id_lancamento.unique()
     E["insumos_sem_lancamento"] = {"-": ins.v.sum() - lanc.reindex(ids).fillna(0).sum()}

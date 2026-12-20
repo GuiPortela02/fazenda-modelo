@@ -13,7 +13,8 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 | F1 | Cenario e dados (gerador, `data/raw/`, premissas, dicionario, checagem) | **feita e aprovada** |
 | F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita e aprovada** |
 | F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita** (local, 73 testes OK; aguardando aprovacao) |
-| F4+ | Medidas DAX, relatorio, rateio, documentacao | a fazer |
+| F4 | Medidas DAX: tabela `_Medidas` (52 medidas em pastas), orcado x realizado, acumulado da safra, safra anterior, R$/ha com rateio separado, preco x quantidade dos insumos, diesel S10 MT | **feita** (local, 55 testes OK; aguardando aprovacao) |
+| F5+ | Relatorio visual e documentacao final | a fazer |
 
 Repositorio **local**: ainda nao publicado.
 
@@ -53,8 +54,8 @@ FazendaModelo.SemanticModel/   modelo semantico: consultas do Power Query e tabe
 FazendaModelo.Report/          relatorio (vazio ate a F5)
 data/raw/                      fontes simuladas (CSV padrao ERP brasileiro + orcamento.xlsx)
 scripts/gerador/               gerador (semente fixa), baixar_anp.py, checagem.py, gerar_docs.py
-scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (Power Query x gabarito) e validar_modelo.ps1 (modelo)
-docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, modelo, validacao-f3, gabarito/
+scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (Power Query x gabarito), validar_modelo.ps1 (modelo), consultar_medidas.ps1 + conferir_medidas.py (medidas)
+docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, modelo, validacao-f3, medidas, validacao-f4, gabarito/
 ```
 
 ## Como reproduzir os dados
@@ -72,3 +73,5 @@ A saida e identica a cada execucao (semente fixa).
 - [Validacao da F2 contra o gabarito](docs/validacao-f2.md)
 - [Modelo semantico (estrela, relacionamentos, grao)](docs/modelo.md)
 - [Validacao da F3 (integridade e filtros)](docs/validacao-f3.md)
+- [Medidas DAX (pastas, grao, rateio, preco x quantidade, diesel)](docs/medidas.md)
+- [Validacao da F4 (medidas x contas independentes)](docs/validacao-f4.md)
