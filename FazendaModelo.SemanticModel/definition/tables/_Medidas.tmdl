@@ -1,0 +1,220 @@
+/// Tabela só para guardar as medidas DAX do projeto, organizadas em pastas (Realizado, Orçado, Desvio, Por hectare, Produção, Diesel). Não tem dados.
+table _Medidas
+	lineageTag: 7adc272f-aa1d-4a34-5e0a-a989f5bb3548
+
+	/// Auxiliar. VERDADEIRO quando o filtro de datas cobre só meses inteiros. O orçado tem grão mensal e não pode ser lido por dia.
+	measure '_Contexto em meses inteiros' =
+			VAR DiasNoContexto = COUNTROWS ( dCalendario )
+			VAR DiasDosMesesInteiros =
+			    CALCULATE (
+			        COUNTROWS ( dCalendario ),
+			        REMOVEFILTERS ( dCalendario ),
+			        VALUES ( dCalendario[InicioMes] )
+			    )
+			RETURN
+			    DiasNoContexto = DiasDosMesesInteiros
+		isHidden
+		displayFolder: Auxiliares
+		lineageTag: ec70794e-a83a-b024-25d9-7d7ee67f0772
+
+	/// Auxiliar. VERDADEIRO quando o filtro de datas cobre só safras inteiras (set-ago). Produção e premissas têm grão de safra.
+	measure '_Contexto em safras inteiras' =
+			VAR DiasNoContexto = COUNTROWS ( dCalendario )
+			VAR DiasDasSafrasInteiras =
+			    CALCULATE (
+			        COUNTROWS ( dCalendario ),
+			        REMOVEFILTERS ( dCalendario ),
+			        VALUES ( dCalendario[AnoSafra] )
+			    )
+			RETURN
+			    DiasNoContexto = DiasDasSafrasInteiras
+		isHidden
+		displayFolder: Auxiliares
+		lineageTag: ed9fb6be-d3cb-10d8-86c4-db298ac326c2
+
+	/// Custo realizado (lançamentos do ERP já tratados na F2). Não inclui os 9 lançamentos com valor nulo, que ficam em fExcecoes.
+	measure Realizado = SUM ( fRealizado[valor] )
+		formatString: "R$" #,0.00
+		displayFolder: Realizado
+		lineageTag: 1b006c02-9825-7f58-e7be-71e4a0d6c49f
+
+	/// Realizado só dos meses fechados (até pDataCorte, hoje 30/11/2026, coluna dCalendario[MesFechado]). É a base de comparação com o orçado.
+	measure 'Realizado (meses fechados)' =
+			CALCULATE (
+			    [Realizado],
+			    KEEPFILTERS ( dCalendario[MesFechado] = TRUE () )
+			)
+		formatString: "R$" #,0.00
+		displayFolder: Realizado
+		lineageTag: fd01d642-5697-648f-ab0b-aea6dd194807
+
+	/// Realizado acumulado desde 1º de setembro (início do ano-safra) até a última data do filtro, limitado ao último mês fechado. Em meses ainda não fechados fica em branco.
+	measure 'Realizado acumulado safra' =
+			VAR UltimoDiaFechado =
+			    CALCULATE (
+			        MAX ( dCalendario[Data] ),
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[MesFechado] = TRUE ()
+			    )
+			VAR PrimeiroDia = MIN ( dCalendario[Data] )
+			VAR UltimoDia = MIN ( MAX ( dCalendario[Data] ), UltimoDiaFechado )
+			VAR InicioSafra =
+			    DATE ( IF ( MONTH ( UltimoDia ) >= 9, YEAR ( UltimoDia ), YEAR ( UltimoDia ) - 1 ), 9, 1 )
+			RETURN
+			    IF (
+			        PrimeiroDia <= UltimoDiaFechado,
+			        CALCULATE ( [Realizado], DATESBETWEEN ( dCalendario[Data], InicioSafra, UltimoDia ) )
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Realizado
+		lineageTag: 448b1a17-5bef-f84a-e354-04284ccf6586
+
+	/// O mesmo acumulado, um ano antes: de 1º de setembro da safra anterior até o mesmo dia do ano anterior. Em out/2026 soma set-out/2025.
+	measure 'Realizado acumulado safra anterior' =
+			VAR UltimoDiaFechado =
+			    CALCULATE (
+			        MAX ( dCalendario[Data] ),
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[MesFechado] = TRUE ()
+			    )
+			VAR PrimeiroDia = MIN ( dCalendario[Data] )
+			VAR UltimoDia = MIN ( MAX ( dCalendario[Data] ), UltimoDiaFechado )
+			VAR InicioSafra =
+			    DATE ( IF ( MONTH ( UltimoDia ) >= 9, YEAR ( UltimoDia ), YEAR ( UltimoDia ) - 1 ), 9, 1 )
+			VAR InicioSafraAnterior = EDATE ( InicioSafra, -12 )
+			VAR UltimoDiaAnterior = EDATE ( UltimoDia, -12 )
+			VAR Resultado =
+			    CALCULATE (
+			        [Realizado],
+			        DATESBETWEEN ( dCalendario[Data], InicioSafraAnterior, UltimoDiaAnterior )
+			    )
+			RETURN
+			    IF ( PrimeiroDia <= UltimoDiaFechado, Resultado )
+		formatString: "R$" #,0.00
+		displayFolder: Realizado
+		lineageTag: cfe95622-dffd-d319-9dba-3f17f23ab9f6
+
+	/// Realizado dos mesmos dias, um ano antes, considerando só os meses fechados do filtro. Na safra em andamento compara set-nov/2026 com set-nov/2025.
+	measure 'Realizado safra anterior (mesmo período)' =
+			VAR DatasFechadas =
+			    CALCULATETABLE (
+			        VALUES ( dCalendario[Data] ),
+			        KEEPFILTERS ( dCalendario[MesFechado] = TRUE () )
+			    )
+			RETURN
+			    CALCULATE ( [Realizado], DATEADD ( DatasFechadas, -1, YEAR ) )
+		formatString: "R$" #,0.00
+		displayFolder: Realizado
+		lineageTag: 01053c6c-1d01-82a1-6049-4f29db56c4ca
+
+	/// Realizado (meses fechados) menos o realizado do mesmo período da safra anterior. Em branco quando não há safra anterior para comparar.
+	measure 'Variação vs safra anterior R$' =
+			VAR Atual = [Realizado (meses fechados)]
+			VAR Anterior = [Realizado safra anterior (mesmo período)]
+			RETURN
+			    IF ( NOT ISBLANK ( Anterior ), Atual - Anterior )
+		formatString: "R$" #,0.00
+		displayFolder: Realizado
+		lineageTag: f524be93-979e-4b7b-af1c-9a84631bbb14
+
+	/// Variação do realizado contra o mesmo período da safra anterior, em %. Usa DIVIDE: sem base, fica em branco.
+	measure 'Variação vs safra anterior %' =
+			DIVIDE (
+			    [Variação vs safra anterior R$],
+			    [Realizado safra anterior (mesmo período)]
+			)
+		formatString: 0.0%
+		displayFolder: Realizado
+		lineageTag: 1424cc8b-a0c3-eae4-01cc-f1650768cce6
+
+	/// Orçamento (grão mensal: mês x conta x centro de custo, ligado pelo dia 01 do mês). Fica em branco se o filtro de datas pega só parte de um mês (por exemplo, um dia), porque o orçado não existe por dia.
+	measure Orçado = IF ( [_Contexto em meses inteiros], SUM ( fOrcado[valor] ) )
+		formatString: "R$" #,0.00
+		displayFolder: Orçado
+		lineageTag: c18fe576-70f9-fb15-917d-7a585cc69042
+
+	/// Orçado só dos meses fechados (até pDataCorte). Compara com o realizado sem contar meses que ainda não aconteceram.
+	measure 'Orçado (meses fechados)' =
+			CALCULATE (
+			    [Orçado],
+			    KEEPFILTERS ( dCalendario[MesFechado] = TRUE () )
+			)
+		formatString: "R$" #,0.00
+		displayFolder: Orçado
+		lineageTag: 742fc1fa-ff3b-70e4-cdff-b957c93cac3c
+
+	/// Orçado acumulado desde 1º de setembro até o fim do período do filtro. É a curva completa da safra, inclusive meses futuros.
+	measure 'Orçado acumulado safra' =
+			VAR UltimoDia = MAX ( dCalendario[Data] )
+			VAR InicioSafra =
+			    DATE ( IF ( MONTH ( UltimoDia ) >= 9, YEAR ( UltimoDia ), YEAR ( UltimoDia ) - 1 ), 9, 1 )
+			RETURN
+			    CALCULATE ( [Orçado], DATESBETWEEN ( dCalendario[Data], InicioSafra, UltimoDia ) )
+		formatString: "R$" #,0.00
+		displayFolder: Orçado
+		lineageTag: dbd59edf-945b-b75e-e5b2-6e715848edad
+
+	/// Orçado acumulado desde 1º de setembro, só até o último mês fechado. É o par do Realizado acumulado safra.
+	measure 'Orçado acumulado safra (meses fechados)' =
+			VAR UltimoDiaFechado =
+			    CALCULATE (
+			        MAX ( dCalendario[Data] ),
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[MesFechado] = TRUE ()
+			    )
+			VAR PrimeiroDia = MIN ( dCalendario[Data] )
+			VAR UltimoDia = MIN ( MAX ( dCalendario[Data] ), UltimoDiaFechado )
+			VAR InicioSafra =
+			    DATE ( IF ( MONTH ( UltimoDia ) >= 9, YEAR ( UltimoDia ), YEAR ( UltimoDia ) - 1 ), 9, 1 )
+			RETURN
+			    IF (
+			        PrimeiroDia <= UltimoDiaFechado,
+			        CALCULATE ( [Orçado], DATESBETWEEN ( dCalendario[Data], InicioSafra, UltimoDia ) )
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Orçado
+		lineageTag: 9da97225-dc13-1040-feb5-66e8a8cba82f
+
+	/// Realizado menos orçado, só nos meses fechados. Positivo = gastou mais que o orçado. Em branco quando o filtro pega parte de um mês.
+	measure 'Desvio R$' =
+			VAR Real = [Realizado (meses fechados)]
+			VAR Orc = [Orçado (meses fechados)]
+			RETURN
+			    IF ( [_Contexto em meses inteiros], Real - Orc )
+		formatString: "R$" #,0.00
+		displayFolder: Desvio
+		lineageTag: 82d43599-dd22-98da-fbd3-45e47791a6a1
+
+	/// Desvio R$ dividido pelo orçado dos meses fechados. Positivo = acima do orçado. Usa DIVIDE: sem orçado, fica em branco (sem erro de divisão).
+	measure 'Desvio %' = DIVIDE ( [Desvio R$], [Orçado (meses fechados)] )
+		formatString: 0.0%
+		displayFolder: Desvio
+		lineageTag: e43a70fc-cc95-5ac4-d556-3414d06adf3a
+
+	/// Realizado acumulado safra menos orçado acumulado safra, os dois até o último mês fechado.
+	measure 'Desvio acumulado safra R$' =
+			VAR Real = [Realizado acumulado safra]
+			VAR Orc = [Orçado acumulado safra (meses fechados)]
+			RETURN
+			    IF ( [_Contexto em meses inteiros], Real - Orc )
+		formatString: "R$" #,0.00
+		displayFolder: Desvio
+		lineageTag: 81c2fb14-698b-98e0-522a-27e61d6ba1ff
+
+	/// Desvio acumulado safra dividido pelo orçado acumulado safra (meses fechados).
+	measure 'Desvio acumulado safra %' = DIVIDE ( [Desvio acumulado safra R$], [Orçado acumulado safra (meses fechados)] )
+		formatString: 0.0%
+		displayFolder: Desvio
+		lineageTag: a6b1f5f7-2873-855e-1a36-af3b9492c572
+
+	column 'Coluna oculta'
+		isHidden
+		lineageTag: c613ebba-2f3d-7689-50cf-15bfba60015d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Coluna oculta]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "Coluna oculta", BLANK () )
+

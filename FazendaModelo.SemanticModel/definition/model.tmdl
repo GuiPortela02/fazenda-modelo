@@ -38,6 +38,7 @@ ref table dCultura
 ref table dAtividade
 ref table dInsumo
 ref table dFazenda
+ref table _Medidas
 
 ref cultureInfo pt-BR
 
