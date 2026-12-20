@@ -1,24 +1,29 @@
+/// Plano de contas em três níveis: grupo, subgrupo e conta.
 table dConta
 	lineageTag: 1ddd270d-a672-524d-b3b1-c7f0d52fd0fb
 
+	/// Código da conta contábil.
 	column cod_conta
 		dataType: string
 		lineageTag: 28de18da-4a26-58fe-9ef4-f7dc91733ae2
 		summarizeBy: none
 		sourceColumn: cod_conta
 
+	/// Nome da conta.
 	column descricao
 		dataType: string
 		lineageTag: a3b059da-9961-5097-a1ea-ff0fd5b3e4bf
 		summarizeBy: none
 		sourceColumn: descricao
 
+	/// Ativa ou Inativa (legada).
 	column situacao
 		dataType: string
 		lineageTag: fb420dac-7ac0-53c5-923e-4089115bbfc7
 		summarizeBy: none
 		sourceColumn: situacao
 
+	/// Data em que a conta foi inativada.
 	column data_inativacao
 		dataType: dateTime
 		formatString: dd/mm/yyyy
@@ -28,44 +33,68 @@ table dConta
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	/// Código do grupo.
 	column cod_grupo
 		dataType: string
 		lineageTag: d4f4febf-dd66-5416-bb6b-fd03ed5f49ff
 		summarizeBy: none
 		sourceColumn: cod_grupo
 
+	/// Grupo de contas (técnicos, operacionais, administrativos).
 	column grupo
 		dataType: string
 		lineageTag: 3645fffb-9535-5ceb-8456-24cbdb5f102e
 		summarizeBy: none
 		sourceColumn: grupo
+		sortByColumn: cod_grupo
 
+	/// Código do subgrupo.
 	column cod_subgrupo
 		dataType: string
 		lineageTag: afeedfdb-3485-5e98-a691-e7d8db633cad
 		summarizeBy: none
 		sourceColumn: cod_subgrupo
 
+	/// Subgrupo de contas.
 	column subgrupo
 		dataType: string
 		lineageTag: 1c2d1312-19d5-5955-89ce-0f7a9f5a381f
 		summarizeBy: none
 		sourceColumn: subgrupo
+		sortByColumn: cod_subgrupo
 
+	/// Classificação do custo: Direto, Indireto (rateio) ou Administrativo.
 	column tipo_custo
 		dataType: string
 		lineageTag: 8f9e2e90-ac7c-5702-abc1-928bde8f852e
 		summarizeBy: none
 		sourceColumn: tipo_custo
 
+	/// Critério de rateio da conta.
 	column criterio_rateio
 		dataType: string
 		lineageTag: aca77bcc-453f-593d-a5af-ab57732cf962
 		summarizeBy: none
 		sourceColumn: criterio_rateio
 
+	hierarchy 'Plano de contas'
+		lineageTag: 8c6b145b-949b-47bf-a4fa-be26c2fed0aa
+
+		level grupo
+			lineageTag: 3aec0a08-17de-4be2-b673-7a80ab3b6215
+			column: grupo
+
+		level subgrupo
+			lineageTag: 19b4eab1-8177-47c6-af6d-4b53261caaa9
+			column: subgrupo
+
+		level descricao
+			lineageTag: 9157c536-c5c3-441c-92c2-0e7e2d96bea1
+			column: descricao
+
 	partition dConta = m
 		mode: import
+		queryGroup: Dimensões
 		source =
 				let
 					// Plano de contas com hierarquia (grupo > subgrupo > conta). So contas analiticas recebem lancamento.

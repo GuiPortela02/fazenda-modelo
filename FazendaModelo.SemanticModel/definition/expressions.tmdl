@@ -1,5 +1,6 @@
 expression pPastaDados = "C:\FazendaModelo\data\raw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 2c7e20c9-9fce-523d-b48d-033afdc01a0d
+	queryGroup: Parâmetros
 
 	annotation PBI_ResultType = Text
 
@@ -11,6 +12,7 @@ expression fnCaminhoArquivo =
 		in
 			Caminho
 	lineageTag: 5179144c-8a79-5d38-a1f4-814c96fda077
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -24,6 +26,7 @@ expression fnLerCsv =
 		in
 			ComCabecalho
 	lineageTag: 5f1a9619-2978-52db-95d3-5412cc6f3aec
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -51,6 +54,7 @@ expression fnTextoParaData =
 		in
 			resultado
 	lineageTag: 5fe36ce6-c73c-583a-a09e-dcce31238828
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -66,6 +70,7 @@ expression fnTextoParaNumero =
 		in
 			resultado
 	lineageTag: 3acb210e-9687-50f4-a06a-c6084f1e05df
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -74,7 +79,7 @@ expression fnNormalizarCodigo =
 		let
 			// Padroniza um codigo (centro de custo ou talhao): maiusculas, sem espacos nas pontas,
 			// espaco vira hifen e "F01-..." vira "FZ01-...". Se ainda assim nao existir no cadastro,
-			// devolve o marcador "SEM-CAD" (o erro fica visivel no relatorio, nao some).
+			// devolve o marcador "SEM CADASTRO" (o erro fica visivel no relatorio, nao some).
 			t0 = Text.Upper(Text.Trim(codigo ?? "")),
 			t1 = Text.Replace(t0, " ", "-"),
 			t2 = if Text.StartsWith(t1, "F") and not Text.StartsWith(t1, "FZ") then "FZ" & Text.Middle(t1, 1) else t1,
@@ -82,6 +87,7 @@ expression fnNormalizarCodigo =
 		in
 			resultado
 	lineageTag: a8921e6a-dfe5-53d3-8e2d-5c6d84b4ca06
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -94,6 +100,7 @@ expression fnLimparEspacos =
 		in
 			resultado
 	lineageTag: dcb55b99-5916-5ed0-bd77-b61308821a9b
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -106,6 +113,7 @@ expression fnChaveFornecedor =
 		in
 			resultado
 	lineageTag: 21b7981e-159f-5bb9-8675-3ce18f4c1fbf
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -138,6 +146,7 @@ expression fnDespivotarAbaOrcamento =
 		in
 			Resultado
 	lineageTag: 723853c9-4826-56b8-bcb8-a1e108ef76e6
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Function
 
@@ -148,6 +157,7 @@ expression stg_Lancamentos =
 		in
 			Fonte
 	lineageTag: 0b29e9fb-0fba-5676-8828-cd5daade7398
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -158,6 +168,7 @@ expression stg_Apontamentos =
 		in
 			Fonte
 	lineageTag: e5252d59-9a58-59c0-8199-6022eecc9b9a
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -168,6 +179,7 @@ expression stg_InsumosMov =
 		in
 			Fonte
 	lineageTag: 7b530892-b980-5310-ae26-8a395ed75d06
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -178,6 +190,7 @@ expression stg_Producao =
 		in
 			Fonte
 	lineageTag: 17cc134b-407c-50f3-b7c8-cdef7acf9a93
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -188,6 +201,7 @@ expression stg_PlanoContas =
 		in
 			Fonte
 	lineageTag: a6448971-bc32-5766-a343-d8bfaf5dfddd
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -198,6 +212,7 @@ expression stg_CentrosCusto =
 		in
 			Fonte
 	lineageTag: 553db84c-4fd5-5d8f-94a9-e160e8dae448
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -208,6 +223,7 @@ expression stg_Talhoes =
 		in
 			Fonte
 	lineageTag: 86d71628-a177-5ae2-9d49-044b9d135e5e
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -218,6 +234,7 @@ expression stg_Fazendas =
 		in
 			Fonte
 	lineageTag: a703cccd-2fe9-5c63-bce4-144f8dcb8df0
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -228,6 +245,7 @@ expression stg_Culturas =
 		in
 			Fonte
 	lineageTag: 34d96bdf-3ae3-53bf-921d-b59e311c2f19
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -238,6 +256,7 @@ expression stg_Atividades =
 		in
 			Fonte
 	lineageTag: 70d007bf-133f-570b-8441-78d3c7bfa034
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -248,6 +267,7 @@ expression stg_Insumos =
 		in
 			Fonte
 	lineageTag: 2b688952-4177-51eb-9e53-19206f8249cb
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -258,6 +278,7 @@ expression stg_PrecoDiesel =
 		in
 			Fonte
 	lineageTag: a12f5a15-7315-57c9-a630-a7fc0474299f
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -268,6 +289,7 @@ expression stg_OrcamentoPremissas =
 		in
 			Fonte
 	lineageTag: 409d9d8c-8f9d-5c6f-ac98-8aaa24bbcbe5
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -281,6 +303,7 @@ expression stg_Orcamento =
 		in
 			Renomeado
 	lineageTag: 2d6b415f-1bee-5e96-8292-5e03c41ed16e
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -302,6 +325,7 @@ expression stg_FornecedoresPadrao =
 		in
 			Resultado
 	lineageTag: 4ffad8cb-0dd8-5b85-b597-e5e97bcc99f3
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -324,8 +348,8 @@ expression stg_LancamentosTratados =
 			// PASSO 3 - Valores: "R$ 20.196,70" e "9843.76" viram numero. Valor vazio continua nulo (nao inventamos valor).
 			ValorConvertido = Table.AddColumn(DataConvertida, "valor_num", each fnTextoParaNumero([valor]), type nullable number),
 		
-			// PASSO 4 - Centro de custo: padroniza a grafia; o que nao existir no cadastro vira "SEM-CAD".
-			CentroNormalizado = Table.AddColumn(ValorConvertido, "cod_cc_ok", each fnNormalizarCodigo([cod_cc], CentrosValidos, "SEM-CAD"), type text),
+			// PASSO 4 - Centro de custo: padroniza a grafia; o que nao existir no cadastro vira "SEM CADASTRO".
+			CentroNormalizado = Table.AddColumn(ValorConvertido, "cod_cc_ok", each fnNormalizarCodigo([cod_cc], CentrosValidos, "SEM CADASTRO"), type text),
 		
 			// PASSO 5 - Conta inativa (contas legadas x.99.001): descobre a conta certa pelo historico.
 			// 5a) Mapa "historico -> conta", montado so com lancamentos de contas ativas.
@@ -374,6 +398,7 @@ expression stg_LancamentosTratados =
 		in
 			Resultado
 	lineageTag: bfa92ad8-426e-5ea8-b0be-f94f95774b87
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
 
@@ -388,8 +413,8 @@ expression stg_ApontamentosTratados =
 			DataConvertida = Table.AddColumn(Fonte, "data_ok", each fnTextoParaData([data]), type nullable date),
 		
 			// PASSO 2 - Talhao: corrige maiuscula/minuscula e espaco no fim ("fz02-t09 " > FZ02-T09).
-			// Codigos que nao existem no cadastro (ex.: FZ01T99) viram "SEM-CAD": nao da para adivinhar o talhao.
-			TalhaoNormalizado = Table.AddColumn(DataConvertida, "cod_talhao_ok", each fnNormalizarCodigo([cod_talhao], TalhoesValidos, "SEM-CAD"), type text),
+			// Codigos que nao existem no cadastro (ex.: FZ01T99) viram "SEM CADASTRO": nao da para adivinhar o talhao.
+			TalhaoNormalizado = Table.AddColumn(DataConvertida, "cod_talhao_ok", each fnNormalizarCodigo([cod_talhao], TalhoesValidos, "SEM CADASTRO"), type text),
 		
 			// PASSO 3 - Numeros do padrao BR (virgula decimal) viram numero. Horas vazias (servico terceirizado) ficam nulas.
 			AreaNumero = Table.AddColumn(TalhaoNormalizado, "area_num", each fnTextoParaNumero([area_trabalhada_ha]), type nullable number),
@@ -417,6 +442,13 @@ expression stg_ApontamentosTratados =
 		in
 			Resultado
 	lineageTag: c04b4008-0c4b-5354-9884-8fe6a969f090
+	queryGroup: Staging
 
 	annotation PBI_ResultType = Table
+
+expression pDataCorte = #date(2026, 11, 30) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 2e179312-83fd-4869-b934-de5dfd4f4965
+	queryGroup: Parâmetros
+
+	annotation PBI_ResultType = Date
 

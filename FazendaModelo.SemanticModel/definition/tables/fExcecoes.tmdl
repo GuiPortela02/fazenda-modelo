@@ -1,24 +1,29 @@
+/// Registros descartados ou isolados na limpeza, com o motivo. Sem relacionamentos de propósito: serve para auditoria do que ficou fora dos fatos.
 table fExcecoes
 	lineageTag: 0d149b56-2db0-5031-a241-27a346bff32d
 
+	/// Arquivo de origem do registro.
 	column arquivo
 		dataType: string
 		lineageTag: 1ace83f7-ca42-57d1-89b7-67afc355eaff
 		summarizeBy: none
 		sourceColumn: arquivo
 
+	/// Identificador do registro na origem.
 	column id_registro
 		dataType: string
 		lineageTag: d2ea9659-3a42-54ca-9f99-fd393af6c78f
 		summarizeBy: none
 		sourceColumn: id_registro
 
+	/// Motivo da exceção.
 	column motivo
 		dataType: string
 		lineageTag: 94ad9ffc-8a0b-5150-b6a3-dddfcf3354d6
 		summarizeBy: none
 		sourceColumn: motivo
 
+	/// Data do registro, como veio da origem.
 	column data
 		dataType: dateTime
 		formatString: dd/mm/yyyy
@@ -46,12 +51,15 @@ table fExcecoes
 		summarizeBy: none
 		sourceColumn: documento
 
+	/// Valor original informado.
 	column valor_original
 		dataType: string
+		formatString: "R$" #,0.00
 		lineageTag: 44b5b272-f53e-52e1-bd7d-148060f01eb7
 		summarizeBy: none
 		sourceColumn: valor_original
 
+	/// Observação sobre o tratamento.
 	column observacao
 		dataType: string
 		lineageTag: a3d86476-06dd-510b-87f8-84f96977fa2a
@@ -60,6 +68,7 @@ table fExcecoes
 
 	partition fExcecoes = m
 		mode: import
+		queryGroup: Exceções
 		source =
 				let
 					// Excecoes: registros que NAO entram no realizado porque falta informacao que nao pode ser inventada.

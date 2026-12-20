@@ -1,60 +1,58 @@
+/// Cadastro dos 40 talhões com suas características, mais a linha SEM CADASTRO para apontamentos de talhão desconhecido. A fazenda vem da tabela dFazenda.
 table dTalhao
 	lineageTag: fa2c294c-8b80-5ecc-9285-f173c74b148d
 
+	/// Código do talhão (ex.: FZ01T01).
 	column cod_talhao
 		dataType: string
 		lineageTag: 8fa7bf61-71a6-5daf-bdfa-c817dd2ef73e
 		summarizeBy: none
 		sourceColumn: cod_talhao
 
+	/// Código da fazenda dona do talhão (liga com dFazenda).
 	column cod_fazenda
 		dataType: string
 		lineageTag: f51a04d8-fa5a-535c-ad6b-72c8e507dede
 		summarizeBy: none
 		sourceColumn: cod_fazenda
 
-	column fazenda
-		dataType: string
-		lineageTag: 6fb682cf-0af8-50b5-a251-092b7c771823
-		summarizeBy: none
-		sourceColumn: fazenda
-
-	column municipio
-		dataType: string
-		lineageTag: ffc6ae27-e766-5c91-bff4-8a347c9ec8e8
-		summarizeBy: none
-		sourceColumn: municipio
-
+	/// Área do talhão em hectares (vazia no SEM CADASTRO).
 	column area_ha
 		dataType: double
+		formatString: #,0.0 "ha"
 		lineageTag: 7c3f10ba-f4a2-5e8c-88d3-48b6960d43bd
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: area_ha
 
+	/// Próprio ou Arrendado (no dado: Propria ou Arrendada).
 	column regime_posse
 		dataType: string
 		lineageTag: baf9cbd1-8778-5215-88a0-0a1a1e78c683
 		summarizeBy: none
 		sourceColumn: regime_posse
 
+	/// Classe de solo do talhão.
 	column tipo_solo
 		dataType: string
 		lineageTag: fe81d03d-7c71-51d5-a210-bf164d365d35
 		summarizeBy: none
 		sourceColumn: tipo_solo
 
+	/// Se o talhão recebe milho de segunda safra.
 	column tem_milho_2a_safra
 		dataType: string
 		lineageTag: dd29e1b5-ef73-5943-a05a-7129887b7bb7
 		summarizeBy: none
 		sourceColumn: tem_milho_2a_safra
 
+	/// Se a aplicação é feita por avião.
 	column aplicacao_aerea
 		dataType: string
 		lineageTag: 7fe72bee-33ee-582e-a476-1067b69866c4
 		summarizeBy: none
 		sourceColumn: aplicacao_aerea
 
+	/// Se a colheita é feita por terceiros.
 	column colheita_terceirizada
 		dataType: string
 		lineageTag: 8a256192-8551-5add-8993-df43caa326f7
@@ -63,19 +61,19 @@ table dTalhao
 
 	partition dTalhao = m
 		mode: import
+		queryGroup: Dimensões
 		source =
 				let
-					// Talhoes com a fazenda ao lado (hierarquia fazenda > talhao). Linha extra "SEM-CAD" para apontamentos de talhao desconhecido.
+					// Talhões com a característica de cada um. A fazenda por extenso vem da dimensão dFazenda (relacionamento por cod_fazenda).
+					// Linha extra "SEM CADASTRO" para apontamentos de talhão desconhecido (a área fica vazia: não se inventa área).
 					Talhoes = stg_Talhoes,
-					Fazendas = Table.RenameColumns(Table.SelectColumns(stg_Fazendas, {"cod_fazenda", "nome_fazenda", "municipio"}), {{"nome_fazenda", "fazenda"}}),
-					ComFazenda = Table.ExpandTableColumn(Table.NestedJoin(Talhoes, {"cod_fazenda"}, Fazendas, {"cod_fazenda"}, "faz", JoinKind.LeftOuter), "faz", {"fazenda", "municipio"}),
-					AreaNumero = Table.TransformColumns(ComFazenda, {{"area_ha", fnTextoParaNumero, type nullable number}}),
-					// S/N viram "Sim"/"Nao" para ler melhor em filtros
-					SimNao = Table.TransformColumns(AreaNumero, List.Transform({"tem_milho_2a_safra", "aplicacao_aerea", "colheita_terceirizada"}, each {_, (v) => if v = "S" then "Sim" else "Nao", type text})),
-					ComSemCad = Table.InsertRows(SimNao, Table.RowCount(SimNao), {[cod_talhao = "SEM-CAD", cod_fazenda = null, fazenda = "Sem cadastro", municipio = null, area_ha = null, regime_posse = null, tipo_solo = null, tem_milho_2a_safra = null, aplicacao_aerea = null, colheita_terceirizada = null]}),
+					AreaNumero = Table.TransformColumns(Talhoes, {{"area_ha", fnTextoParaNumero, type nullable number}}),
+					// S/N viram "Sim"/"Não" para ler melhor em filtros
+					SimNao = Table.TransformColumns(AreaNumero, List.Transform({"tem_milho_2a_safra", "aplicacao_aerea", "colheita_terceirizada"}, each {_, (v) => if v = "S" then "Sim" else "Não", type text})),
+					ComSemCad = Table.InsertRows(SimNao, Table.RowCount(SimNao), {[cod_talhao = "SEM CADASTRO", cod_fazenda = "SEM CADASTRO", area_ha = null, regime_posse = "SEM CADASTRO", tipo_solo = "SEM CADASTRO", tem_milho_2a_safra = "SEM CADASTRO", aplicacao_aerea = "SEM CADASTRO", colheita_terceirizada = "SEM CADASTRO"]}),
 					Resultado = Table.Sort(ComSemCad, {{"cod_talhao", Order.Ascending}}),
-					ColunasOrdenadas = Table.SelectColumns(Resultado, {"cod_talhao", "cod_fazenda", "fazenda", "municipio", "area_ha", "regime_posse", "tipo_solo", "tem_milho_2a_safra", "aplicacao_aerea", "colheita_terceirizada"}),
-					TiposDefinidos = Table.TransformColumnTypes(ColunasOrdenadas, {{"cod_talhao", type text}, {"cod_fazenda", type text}, {"fazenda", type text}, {"municipio", type text}, {"area_ha", type number}, {"regime_posse", type text}, {"tipo_solo", type text}, {"tem_milho_2a_safra", type text}, {"aplicacao_aerea", type text}, {"colheita_terceirizada", type text}})
+					ColunasOrdenadas = Table.SelectColumns(Resultado, {"cod_talhao", "cod_fazenda", "area_ha", "regime_posse", "tipo_solo", "tem_milho_2a_safra", "aplicacao_aerea", "colheita_terceirizada"}),
+					TiposDefinidos = Table.TransformColumnTypes(ColunasOrdenadas, {{"cod_talhao", type text}, {"cod_fazenda", type text}, {"area_ha", type number}, {"regime_posse", type text}, {"tipo_solo", type text}, {"tem_milho_2a_safra", type text}, {"aplicacao_aerea", type text}, {"colheita_terceirizada", type text}})
 				in
 					TiposDefinidos
 
