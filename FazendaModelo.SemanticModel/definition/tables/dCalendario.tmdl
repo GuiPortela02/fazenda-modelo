@@ -1,0 +1,108 @@
+table dCalendario
+	lineageTag: 43b78952-9c98-595e-bf9f-a9dd0cc588fe
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: a0d95fd9-2e91-54c1-8965-8ab8f3f8eacd
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column InicioMes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: eb6c61b8-2d07-5568-ac77-36e214b421bb
+		summarizeBy: none
+		sourceColumn: InicioMes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		lineageTag: 84130d09-6c4d-5d0e-b544-1915c18df113
+		summarizeBy: none
+		sourceColumn: Ano
+
+	column MesNumero
+		dataType: int64
+		lineageTag: 5816eccb-cd04-5937-b991-7f9c503d8a39
+		summarizeBy: none
+		sourceColumn: MesNumero
+
+	column MesAbrev
+		dataType: string
+		lineageTag: 303e5416-095b-5d44-8e01-c567aa6429a8
+		summarizeBy: none
+		sourceColumn: MesAbrev
+		sortByColumn: MesSafra
+
+	column MesAno
+		dataType: string
+		lineageTag: 3fceb463-bf2e-5018-9f32-2938f913d515
+		summarizeBy: none
+		sourceColumn: MesAno
+		sortByColumn: MesAnoOrdem
+
+	column MesAnoOrdem
+		dataType: int64
+		lineageTag: d3677993-25d8-536c-901b-7993812b9308
+		summarizeBy: none
+		sourceColumn: MesAnoOrdem
+
+	column AnoSafra
+		dataType: string
+		lineageTag: c5fccf48-6800-5069-a872-09647e9adb2a
+		summarizeBy: none
+		sourceColumn: AnoSafra
+
+	column AnoSafraInicio
+		dataType: int64
+		lineageTag: 41db87a7-3fc0-5189-9c76-e59412f241f5
+		summarizeBy: none
+		sourceColumn: AnoSafraInicio
+
+	column MesSafra
+		dataType: int64
+		lineageTag: 626ad4c7-cb73-59c3-9dc9-9c0026c3e3a9
+		summarizeBy: none
+		sourceColumn: MesSafra
+
+	column TrimestreSafra
+		dataType: string
+		lineageTag: 37a11aad-37d7-5563-a660-659582b4d31c
+		summarizeBy: none
+		sourceColumn: TrimestreSafra
+
+	partition dCalendario = m
+		mode: import
+		source =
+				let
+					// Calendario com ANO-SAFRA de setembro a agosto (a safra 2025/26 vai de 01/09/2025 a 31/08/2026).
+					Inicio = #date(2024, 9, 1),
+					Fim = #date(2027, 8, 31),
+					MesesAbrev = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
+					Dias = List.Dates(Inicio, Duration.Days(Fim - Inicio) + 1, #duration(1, 0, 0, 0)),
+					Tabela = Table.FromList(Dias, Splitter.SplitByNothing(), {"Data"}, null, ExtraValues.Error),
+					TipoData = Table.TransformColumnTypes(Tabela, {{"Data", type date}}),
+					ComInicioMes = Table.AddColumn(TipoData, "InicioMes", each Date.StartOfMonth([Data]), type date),
+					ComAno = Table.AddColumn(ComInicioMes, "Ano", each Date.Year([Data]), Int64.Type),
+					ComMes = Table.AddColumn(ComAno, "MesNumero", each Date.Month([Data]), Int64.Type),
+					ComMesAbrev = Table.AddColumn(ComMes, "MesAbrev", each MesesAbrev{[MesNumero] - 1}, type text),
+					ComMesAno = Table.AddColumn(ComMesAbrev, "MesAno", each [MesAbrev] & "/" & Text.End(Text.From([Ano]), 2), type text),
+					ComOrdem = Table.AddColumn(ComMesAno, "MesAnoOrdem", each [Ano] * 100 + [MesNumero], Int64.Type),
+					// Ano-safra: setembro a dezembro pertencem a safra que COMECA naquele ano; janeiro a agosto, a que comecou no ano anterior.
+					ComSafraInicio = Table.AddColumn(ComOrdem, "AnoSafraInicio", each if [MesNumero] >= 9 then [Ano] else [Ano] - 1, Int64.Type),
+					ComSafra = Table.AddColumn(ComSafraInicio, "AnoSafra", each Text.From([AnoSafraInicio]) & "/" & Text.End(Text.From([AnoSafraInicio] + 1), 2), type text),
+					ComMesSafra = Table.AddColumn(ComSafra, "MesSafra", each if [MesNumero] >= 9 then [MesNumero] - 8 else [MesNumero] + 4, Int64.Type),
+					Resultado = Table.AddColumn(ComMesSafra, "TrimestreSafra", each "T" & Text.From(Number.RoundUp([MesSafra] / 3)), type text),
+					ColunasOrdenadas = Table.SelectColumns(Resultado, {"Data", "InicioMes", "Ano", "MesNumero", "MesAbrev", "MesAno", "MesAnoOrdem", "AnoSafra", "AnoSafraInicio", "MesSafra", "TrimestreSafra"}),
+					TiposDefinidos = Table.TransformColumnTypes(ColunasOrdenadas, {{"Data", type date}, {"InicioMes", type date}, {"Ano", Int64.Type}, {"MesNumero", Int64.Type}, {"MesAbrev", type text}, {"MesAno", type text}, {"MesAnoOrdem", Int64.Type}, {"AnoSafra", type text}, {"AnoSafraInicio", Int64.Type}, {"MesSafra", Int64.Type}, {"TrimestreSafra", type text}})
+				in
+					TiposDefinidos
+
+	annotation PBI_ResultType = Table
+

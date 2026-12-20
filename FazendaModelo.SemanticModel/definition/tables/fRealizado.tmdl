@@ -1,0 +1,84 @@
+table fRealizado
+	lineageTag: 1ac04f78-062e-5ce1-a4a4-63ea6de7a786
+
+	column id_lancamento
+		dataType: string
+		lineageTag: 9e49b51e-3d3e-5c91-ac67-0be80bd5295b
+		summarizeBy: none
+		sourceColumn: id_lancamento
+
+	column data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3ba5fcb5-523f-5f39-9396-272af7ec7dee
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cod_conta
+		dataType: string
+		lineageTag: 3d45c11d-475c-5f03-8100-dc83fc340b85
+		summarizeBy: none
+		sourceColumn: cod_conta
+
+	column cod_cc
+		dataType: string
+		lineageTag: b615ee08-e343-5073-ab4c-5ec484c3bacf
+		summarizeBy: none
+		sourceColumn: cod_cc
+
+	column fornecedor
+		dataType: string
+		lineageTag: 3895beb8-2875-5666-a61d-f2a88861f8bf
+		summarizeBy: none
+		sourceColumn: fornecedor
+
+	column documento
+		dataType: string
+		lineageTag: 7f5f7869-ae80-53a4-96d8-90249e2aa30d
+		summarizeBy: none
+		sourceColumn: documento
+
+	column origem
+		dataType: string
+		lineageTag: ece2712d-7fbb-56d9-97a0-d325f375fab1
+		summarizeBy: none
+		sourceColumn: origem
+
+	column historico
+		dataType: string
+		lineageTag: 6f4e9633-b39f-5c33-9ca8-e030fdff9e84
+		summarizeBy: none
+		sourceColumn: historico
+
+	column valor
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: e8a2abac-9858-5189-bdf1-5fb75569187c
+		summarizeBy: none
+		sourceColumn: valor
+
+	column ajustes
+		dataType: string
+		lineageTag: 5e75e66b-3248-54cd-ba3d-dae08ea6d4ef
+		summarizeBy: none
+		sourceColumn: ajustes
+
+	partition fRealizado = m
+		mode: import
+		source =
+				let
+					// Realizado: lancamentos limpos (sem excecoes). Uma linha por lancamento verdadeiro.
+					Tratados = stg_LancamentosTratados,
+					SemExcecoes = Table.SelectRows(Tratados, each [motivo_excecao] = null),
+					SemValorTexto = Table.RemoveColumns(SemExcecoes, {"valor"}),
+					Renomeado = Table.RenameColumns(SemValorTexto, {{"cod_conta_ok", "cod_conta"}, {"cod_cc_ok", "cod_cc"}, {"fornecedor_ok", "fornecedor"}, {"valor_num", "valor"}}),
+					Resultado = Table.Sort(Renomeado, {{"data", Order.Ascending}, {"id_lancamento", Order.Ascending}}),
+					ColunasOrdenadas = Table.SelectColumns(Resultado, {"id_lancamento", "data", "cod_conta", "cod_cc", "fornecedor", "documento", "origem", "historico", "valor", "ajustes"}),
+					TiposDefinidos = Table.TransformColumnTypes(ColunasOrdenadas, {{"id_lancamento", type text}, {"data", type date}, {"cod_conta", type text}, {"cod_cc", type text}, {"fornecedor", type text}, {"documento", type text}, {"origem", type text}, {"historico", type text}, {"valor", Currency.Type}, {"ajustes", type text}})
+				in
+					TiposDefinidos
+
+	annotation PBI_ResultType = Table
+
