@@ -51,7 +51,7 @@ data/raw/*.csv, orcamento.xlsx
 | `stg_LancamentosTratados` | `stg_Lancamentos` | **A limpeza dos lançamentos** (tabela abaixo). Dela saem `fRealizado` e `fExcecoes`. |
 | `stg_ApontamentosTratados` | `stg_Apontamentos` | **A limpeza dos apontamentos** (tabela abaixo). Dela sai `fOperacoes`. |
 
-## Cada erro injetado e o passo que trata
+## Cada erro injetado é o passo que trata
 
 Os erros foram colocados de propósito pelo gerador (lista em [erros-injetados.md](erros-injetados.md)).
 A coluna `ajustes` de `fRealizado` e `fOperacoes` registra, linha a linha, o que foi corrigido.

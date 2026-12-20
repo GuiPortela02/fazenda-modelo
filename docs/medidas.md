@@ -75,7 +75,7 @@ efeito preço + efeito quantidade = insumos comprados − orçado de insumos
 
 ## 5. Como foi validado
 
-Ver [validacao-f4.md](validacao-f4.md). Resumo: 55 testes comparam as medidas com contas refeitas em Python direto dos CSVs (`scripts/validacao/conferir_medidas.py`). Também foram rodados de novo `validar_f2.py` e `validar_modelo.ps1`. Tudo OK.
+Ver [validação-f4.md](validacao-f4.md). Resumo: 55 testes comparam as medidas com contas refeitas em Python direto dos CSVs (`scripts/validacao/conferir_medidas.py`). Também foram rodados de novo `validar_f2.py` e `validar_modelo.ps1`. Tudo OK.
 
 ## Catálogo
 

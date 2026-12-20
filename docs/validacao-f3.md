@@ -25,7 +25,7 @@ powershell -File scripts/validacao/validar_modelo.ps1 -SaidaMd "$env:TEMP\valida
 | A | Relacionamentos no modelo | OK | 24 (esperado 24) |
 | A | Todos ativos | OK | 24 de 24 ativos |
 | A | Nenhum bidirecional | OK | 0 bidirecionais |
-| A | Todos muitos-para-um | OK | 0 fora do padrao |
+| A | Todos muitos-para-um | OK | 0 fora do padrão |
 | B | Pares com mais de um caminho de filtro | OK | nenhum |
 | C | fRealizado[data] -> dCalendario[Data] | OK | linhas na tabela de origem=8826; chaves sem par=0; chaves repetidas no lado um=0 |
 | C | fRealizado[cod_conta] -> dConta[cod_conta] | OK | linhas na tabela de origem=8826; chaves sem par=0; chaves repetidas no lado um=0 |
@@ -47,7 +47,7 @@ powershell -File scripts/validacao/validar_modelo.ps1 -SaidaMd "$env:TEMP\valida
 | C | fProducao[cod_cultura] -> dCultura[cod_cultura] | OK | linhas na tabela de origem=204; chaves sem par=0; chaves repetidas no lado um=0 |
 | C | fPremissas[data_safra] -> dCalendario[Data] | OK | linhas na tabela de origem=114; chaves sem par=0; chaves repetidas no lado um=0 |
 | C | fPremissas[cod_cultura] -> dCultura[cod_cultura] | OK | linhas na tabela de origem=114; chaves sem par=0; chaves repetidas no lado um=0 |
-| C | fPrecoDiesel[mes] -> dCalendario[Data] | OK | linhas na tabela de origem=282; chaves sem par=0; chaves repetidas no lado um=0 |
+| C | fPrecoDiesel[mês] -> dCalendario[Data] | OK | linhas na tabela de origem=282; chaves sem par=0; chaves repetidas no lado um=0 |
 | C | dTalhao[cod_fazenda] -> dFazenda[cod_fazenda] | OK | linhas na tabela de origem=41; chaves sem par=0; chaves repetidas no lado um=0 |
 | C | dCentroCusto[cod_fazenda] -> dFazenda[cod_fazenda] | OK | linhas na tabela de origem=11; chaves sem par=0; chaves repetidas no lado um=0 |
 | C | dCentroCusto[cod_cultura] -> dCultura[cod_cultura] | OK | linhas na tabela de origem=11; chaves sem par=0; chaves repetidas no lado um=0 |
@@ -85,13 +85,13 @@ powershell -File scripts/validacao/validar_modelo.ps1 -SaidaMd "$env:TEMP\valida
 | D | fPremissas (linhas) por 'dCultura'[cod_cultura] | OK | total=114.00; soma dos grupos=114.00; grupos em branco=0 |
 | E | Realizado safra 2024/25 | OK | obtido=110,986,134.24; esperado=110,986,134.24 |
 | E | Realizado safra 2025/26 | OK | obtido=111,412,524.98; esperado=111,412,524.98 |
-| E | Realizado safra 2026/27 (ate 30/11/2026) | OK | obtido=39,422,622.00; esperado=39,422,622.00 |
-| E | Realizado em meses NAO fechados (deve ser zero) | OK | obtido=0.00; esperado=0.00 |
+| E | Realizado safra 2026/27 (até 30/11/2026) | OK | obtido=39,422,622.00; esperado=39,422,622.00 |
+| E | Realizado em meses NÃO fechados (deve ser zero) | OK | obtido=0.00; esperado=0.00 |
 | E | Realizado total | OK | obtido=261,821,281.22; esperado=261,821,281.22 |
 | E | Soma dos valores por fazenda (inclui CORP e SEM CADASTRO) = total | OK | obtido=261,821,281.22; esperado=261,821,281.22 |
-| E | Lancamentos realizados no centro SEM CADASTRO | OK | obtido=13.00; esperado=13.00 |
-| E | Apontamentos no talhao SEM CADASTRO | OK | obtido=9.00; esperado=9.00 |
-| E | Dias no calendario | OK | obtido=1,826.00; esperado=1,826.00 |
+| E | Lançamentos realizados no centro SEM CADASTRO | OK | obtido=13.00; esperado=13.00 |
+| E | Apontamentos no talhão SEM CADASTRO | OK | obtido=9.00; esperado=9.00 |
+| E | Dias no calendário | OK | obtido=1,826.00; esperado=1,826.00 |
 | E | Dias de meses fechados (01/09/2022 a 30/11/2026) | OK | obtido=1,552.00; esperado=1,552.00 |
-| E | Primeira data do calendario = 01/09/2022 | OK | obtido=0.00; esperado=0.00 |
-| E | Ultima data do calendario = 31/08/2027 | OK | obtido=0.00; esperado=0.00 |
+| E | Primeira data do calendário = 01/09/2022 | OK | obtido=0.00; esperado=0.00 |
+| E | Última data do calendário = 31/08/2027 | OK | obtido=0.00; esperado=0.00 |

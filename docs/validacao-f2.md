@@ -99,5 +99,5 @@ Total realizado por safra (diferença para o gabarito: R$ 0,0000 nas três; tamb
 ## O que fica de fora (por decisão)
 
 - **9 valores nulos:** ficam em `fExcecoes`; sem valor inventado.
-- **13 lançamentos e 9 apontamentos** com código sem cadastro e irrecuperável: entram em `SEM CADASTRO`.
+- **13 lançamentos e 9 apontamentos** com código sem cadastro é irrecuperável: entram em `SEM CADASTRO`.
 - Relacionamentos (F3) e medidas DAX (F4): não fazem parte da F2.

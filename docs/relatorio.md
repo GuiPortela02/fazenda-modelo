@@ -69,4 +69,4 @@ python scripts/relatorio/recortar.py "$env:TEMP\tela.png" docs/prints/p1-visao-e
 
 ## Conferência dos números
 
-Ver [validacao-f5.md](validacao-f5.md): o script lê os `visual.json`, monta a mesma consulta de cada cartão, tabela e gráfico e compara o resultado com as tabelas da [validação da F4](validacao-f4.md).
+Ver [validação-f5.md](validacao-f5.md): o script lê os `visual.json`, monta a mesma consulta de cada cartão, tabela e gráfico e compara o resultado com as tabelas da [validação da F4](validacao-f4.md).

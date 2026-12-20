@@ -115,7 +115,7 @@ Todas as tabelas e as colunas principais têm **descrição em português** (apa
 
 ## Validação
 
-Executada em 20/12/2026 com o Power BI Desktop 2.155.756.0: o modelo abre, atualiza (recarga completa) sem erro e salva pelo próprio Desktop. O script `scripts/validacao/validar_modelo.ps1` roda **73 testes, todos OK**; o resultado está em [validacao-f3.md](validacao-f3.md). O `validar_f2.py` continua em "TUDO OK" (a F2 não regrediu).
+Executada em 20/12/2026 com o Power BI Desktop 2.155.756.0: o modelo abre, atualiza (recarga completa) sem erro e salva pelo próprio Desktop. O script `scripts/validacao/validar_modelo.ps1` roda **73 testes, todos OK**; o resultado está em [validação-f3.md](validacao-f3.md). O `validar_f2.py` continua em "TUDO OK" (a F2 não regrediu).
 
 Resumo:
 
