@@ -10,20 +10,51 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 
 | Fase | Conteudo | Situacao |
 |---|---|---|
-| F1 | Cenario e dados (gerador, `data/raw/`, premissas, dicionario, checagem) | **feita** (local, aguardando validacao) |
-| F2 | Modelo semantico (PBIP/TMDL), estrela, calendario de ano-safra | a fazer |
-| F3+ | Medidas DAX, relatorio, rateio, documentacao | a fazer |
+| F1 | Cenario e dados (gerador, `data/raw/`, premissas, dicionario, checagem) | **feita e aprovada** |
+| F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita** (local, validada contra o gabarito; aguardando aprovacao) |
+| F3 | Relacionamentos (modelo estrela) | a fazer |
+| F4+ | Medidas DAX, relatorio, rateio, documentacao | a fazer |
 
-Repositorio **local**: ainda nao publicado. Licenca a definir antes de qualquer publicacao (sugestao do blueprint: MIT para codigo, CC BY 4.0 para dados e docs).
+Repositorio **local**: ainda nao publicado.
+
+## Licencas
+
+O repositorio usa duas licencas, por tipo de conteudo:
+
+| O que | Licenca | Arquivo |
+|---|---|---|
+| Codigo: `scripts/` e arquivos do projeto Power BI (`FazendaModelo.*`) | **MIT** | [LICENSE](LICENSE) |
+| Dados e documentacao: `data/` e `docs/` | **CC BY 4.0** (use livremente, citando o autor) | [LICENSE-DATA](LICENSE-DATA) |
+
+Autor: Guilherme Portela. O preco do diesel (`data/raw/precos_diesel_anp.csv`) e dado publico da ANP e continua sujeito a fonte original.
+
+## Como abrir o projeto (Power BI Desktop)
+
+1. Abra `FazendaModelo.pbip` no Power BI Desktop (o projeto e uma pasta de arquivos de texto, nao um `.pbix`).
+2. **Troque o parametro `pPastaDados`** para a pasta `data/raw` do seu computador (veja abaixo). Sem isso a carga falha.
+3. Clique em **Atualizar**.
+
+### Como trocar a pasta dos dados (`pPastaDados`)
+
+O caminho da pasta de dados fica em um unico lugar, o parametro `pPastaDados`. Todas as consultas leem dele.
+O valor padrao e `C:\FazendaModelo\data\raw` (um caminho neutro, sem nome de usuario).
+
+- **No Power BI:** Inicio > Transformar dados > Gerenciar parametros > `pPastaDados` > cole o caminho da pasta `data\raw` deste repositorio > Fechar e aplicar.
+- **Ou, sem abrir o Power BI:** edite a primeira linha de `FazendaModelo.SemanticModel/definition/expressions.tmdl`.
+- **Atalho:** crie um link para o repositorio no caminho padrao: `mklink /J C:\FazendaModelo "C:\caminho\do\repositorio"` (prompt de comando).
+
+Detalhes de cada consulta: [docs/power-query.md](docs/power-query.md).
 
 ## Estrutura
 
 ```
-FazendaModelo.SemanticModel/   modelo semantico (F2, TMDL)
-FazendaModelo.Report/          relatorio (F2+)
+FazendaModelo.pbip             abre o projeto no Power BI Desktop
+FazendaModelo.SemanticModel/   modelo semantico: consultas do Power Query e tabelas (TMDL)
+FazendaModelo.Report/          relatorio (vazio ate a F5)
 data/raw/                      fontes simuladas (CSV padrao ERP brasileiro + orcamento.xlsx)
 scripts/gerador/               gerador (semente fixa), baixar_anp.py, checagem.py, gerar_docs.py
-docs/                          premissas, dicionario de dados, erros injetados, checagem, ambiente, gabarito/
+scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (conferem o Power Query com o gabarito)
+docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, gabarito/
 ```
 
 ## Como reproduzir os dados
@@ -37,3 +68,5 @@ A saida e identica a cada execucao (semente fixa).
 - [Dicionario de dados](docs/dicionario-de-dados.md)
 - [Erros injetados (e como conferir)](docs/erros-injetados.md)
 - [Checagem de sanidade](docs/checagem-sanidade.md)
+- [Power Query: o que cada consulta faz](docs/power-query.md)
+- [Validacao da F2 contra o gabarito](docs/validacao-f2.md)
