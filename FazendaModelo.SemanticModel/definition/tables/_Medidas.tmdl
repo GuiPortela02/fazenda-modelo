@@ -488,6 +488,140 @@ table _Medidas
 		displayFolder: Produção
 		lineageTag: 1ee8d9eb-c8a2-7391-cbad-52b2f7db8993
 
+	/// Valor da movimentação de insumos (fInsumos) nos meses fechados. Base da decomposição preço x quantidade.
+	measure 'Insumos comprados R$' = CALCULATE ( SUM ( fInsumos[valor] ), KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+		formatString: "R$" #,0.00
+		displayFolder: Desvio\Preço x quantidade
+		lineageTag: 9ef8296d-19d8-48ea-51d5-fe717891c2ed
+
+	/// Orçado das contas de insumo (sementes, fertilizantes e defensivos, contas 1.01 a 1.03) nos meses fechados, para as contas que aparecem no filtro.
+	measure 'Orçado de insumos R$' =
+			VAR ContasInsumo =
+			    CALCULATETABLE (
+			        VALUES ( dInsumo[cod_conta] ),
+			        TREATAS ( VALUES ( dConta[cod_conta] ), dInsumo[cod_conta] )
+			    )
+			RETURN
+			    CALCULATE ( [Orçado (meses fechados)], TREATAS ( ContasInsumo, dConta[cod_conta] ) )
+		formatString: "R$" #,0.00
+		displayFolder: Desvio\Preço x quantidade
+		lineageTag: bc12503b-7fcb-c4d8-9766-de0fe9b9577a
+
+	/// Parte do desvio dos insumos causada por preço: (preço pago - preço orçado) x quantidade comprada. Meses fechados, calculado por safra x cultura x insumo. Em branco com filtro de atividade ou de centro de custo (use fazenda e cultura).
+	measure 'Efeito preço insumos R$' =
+			VAR InsumosVisiveis =
+			    CALCULATETABLE (
+			        VALUES ( dInsumo[cod_insumo] ),
+			        TREATAS ( VALUES ( dConta[cod_conta] ), dInsumo[cod_conta] )
+			    )
+			VAR Grade =
+			    CROSSJOIN ( VALUES ( dCalendario[AnoSafra] ), VALUES ( dCultura[cod_cultura] ), InsumosVisiveis )
+			VAR Resultado =
+			    SUMX (
+			        Grade,
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR Insumo = dInsumo[cod_insumo]
+			        VAR QtdReal =
+			            CALCULATE ( SUM ( fInsumos[quantidade] ), KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        VAR ValorReal =
+			            CALCULATE ( SUM ( fInsumos[valor] ), KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        VAR PrecoOrc =
+			            CALCULATE (
+			                MAX ( fPremissas[preco_unitario] ),
+			                REMOVEFILTERS ( dCalendario ),
+			                dCalendario[AnoSafra] = Safra,
+			                TREATAS ( { Insumo }, fPremissas[cod_item] )
+			            )
+			        -- (preço pago - preço orçado) x qtd = valor pago - preço orçado x qtd.
+			        -- Sem dividir valor por quantidade: R$ / número arredonda para 4 casas no DAX.
+			        RETURN
+			            IF ( NOT ISBLANK ( PrecoOrc ) && NOT ISBLANK ( QtdReal ), ValorReal - PrecoOrc * QtdReal )
+			    )
+			RETURN
+			    IF ( NOT ( ISFILTERED ( dAtividade ) || ISFILTERED ( dCentroCusto ) ), Resultado )
+		formatString: "R$" #,0.00
+		displayFolder: Desvio\Preço x quantidade
+		lineageTag: d35ab1d0-045c-43a2-c03d-e22d7725c95a
+
+	/// Parte do desvio dos insumos causada por quantidade (dose x área): (quantidade comprada - quantidade orçada) x preço orçado. Quantidade orçada = dose/ha da premissa x área plantada, proporcional ao orçado da conta nos meses fechados. Efeito preço + efeito quantidade = Insumos comprados R$ - Orçado de insumos R$.
+	measure 'Efeito quantidade insumos R$' =
+			VAR InsumosVisiveis =
+			    CALCULATETABLE (
+			        VALUES ( dInsumo[cod_insumo] ),
+			        TREATAS ( VALUES ( dConta[cod_conta] ), dInsumo[cod_conta] )
+			    )
+			VAR Grade =
+			    CROSSJOIN ( VALUES ( dCalendario[AnoSafra] ), VALUES ( dCultura[cod_cultura] ), InsumosVisiveis )
+			VAR Resultado =
+			    SUMX (
+			        Grade,
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR Insumo = dInsumo[cod_insumo]
+			        VAR Conta = LOOKUPVALUE ( dInsumo[cod_conta], dInsumo[cod_insumo], Insumo )
+			        VAR QtdReal =
+			            CALCULATE ( SUM ( fInsumos[quantidade] ), KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        VAR ValorReal =
+			            CALCULATE ( SUM ( fInsumos[valor] ), KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        VAR PrecoOrc =
+			            CALCULATE (
+			                MAX ( fPremissas[preco_unitario] ),
+			                REMOVEFILTERS ( dCalendario ),
+			                dCalendario[AnoSafra] = Safra,
+			                TREATAS ( { Insumo }, fPremissas[cod_item] )
+			            )
+			        VAR DoseOrc =
+			            CALCULATE (
+			                MAX ( fPremissas[quantidade_por_ha] ),
+			                REMOVEFILTERS ( dCalendario ),
+			                dCalendario[AnoSafra] = Safra,
+			                TREATAS ( { Insumo }, fPremissas[cod_item] )
+			            )
+			        VAR AreaSafra =
+			            CALCULATE ( SUM ( fProducao[area_ha] ), REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra )
+			        VAR OrcContaPeriodo =
+			            CALCULATE (
+			                SUM ( fOrcado[valor] ),
+			                KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ),
+			                TREATAS ( { Conta }, dConta[cod_conta] )
+			            )
+			        VAR OrcContaSafra =
+			            CALCULATE (
+			                SUM ( fOrcado[valor] ),
+			                REMOVEFILTERS ( dCalendario ),
+			                dCalendario[AnoSafra] = Safra,
+			                TREATAS ( { Conta }, dConta[cod_conta] )
+			            )
+			        VAR FracaoPeriodo = DIVIDE ( CONVERT ( OrcContaPeriodo, DOUBLE ), CONVERT ( OrcContaSafra, DOUBLE ) )
+			        VAR QtdOrc = DoseOrc * AreaSafra * FracaoPeriodo
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                ISBLANK ( ValorReal ) && ( ISBLANK ( QtdOrc ) || QtdOrc = 0 ), BLANK (),
+			                ISBLANK ( PrecoOrc ), ValorReal,
+			                PrecoOrc * QtdReal - PrecoOrc * QtdOrc
+			            )
+			    )
+			RETURN
+			    IF ( NOT ( ISFILTERED ( dAtividade ) || ISFILTERED ( dCentroCusto ) ), Resultado )
+		formatString: "R$" #,0.00
+		displayFolder: Desvio\Preço x quantidade
+		lineageTag: 7efb1a53-e877-320d-d097-d940b7590d46
+
+	/// Conciliação entre a movimentação de insumos (fInsumos) e o ERP (fRealizado): valor de insumos cujo lançamento não está no realizado (valor nulo no ERP, enviado para fExcecoes). Usa TREATAS pelo id_lancamento, sem relacionamento físico entre as duas fatos.
+	measure 'Insumos sem lançamento no realizado R$' =
+			VAR ValorInsumos = SUM ( fInsumos[valor] )
+			VAR ValorNoRealizado =
+			    CALCULATE (
+			        SUM ( fRealizado[valor] ),
+			        REMOVEFILTERS (),
+			        TREATAS ( VALUES ( fInsumos[id_lancamento] ), fRealizado[id_lancamento] )
+			    )
+			RETURN
+			    ValorInsumos - ValorNoRealizado
+		formatString: "R$" #,0.00
+		displayFolder: Desvio\Preço x quantidade
+		lineageTag: d14d15aa-dfa5-910a-31e7-aff0da69082a
+
 	column 'Coluna oculta'
 		isHidden
 		lineageTag: c613ebba-2f3d-7689-50cf-15bfba60015d
