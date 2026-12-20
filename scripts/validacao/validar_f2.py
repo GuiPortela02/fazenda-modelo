@@ -73,13 +73,13 @@ def main(pasta):
     checa("data linha a linha", (m.data != pd.to_datetime(m.data_g, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")).sum() == 0)
     checa("conta linha a linha (inclui as 71 inativas remapeadas)", (m.cod_conta != m.cod_conta_g).sum() == 0)
     # Centro de custo: o ERP gravou 53 codigos errados. 40 voltam ao codigo certo (maiuscula, espaco, "F01-" > "FZ01-");
-    # 13 sao codigos que nao existem (ex.: FZ00-GER), nao ha como saber o centro certo: viram SEM-CAD, de proposito.
-    sem_cad = set(real[real.cod_cc == "SEM-CAD"].id_lancamento)
+    # 13 sao codigos que nao existem (ex.: FZ00-GER), nao ha como saber o centro certo: viram SEM CADASTRO, de proposito.
+    sem_cad = set(real[real.cod_cc == "SEM CADASTRO"].id_lancamento)
     ids_cc = set(err[err.tipo_erro == "cc_sem_cadastro"].id_registro)
     cc_dif = m[m.cod_cc != m.cod_cc_g]
-    checa("centro de custo: so difere do gabarito onde o codigo e irrecuperavel (SEM-CAD)",
+    checa("centro de custo: so difere do gabarito onde o codigo e irrecuperavel (SEM CADASTRO)",
           set(cc_dif.id_lancamento) == sem_cad and sem_cad <= ids_cc,
-          f"{len(ids_cc & set(real.id_lancamento)) - len(sem_cad)} recuperados, {len(sem_cad)} em SEM-CAD")
+          f"{len(ids_cc & set(real.id_lancamento)) - len(sem_cad)} recuperados, {len(sem_cad)} em SEM CADASTRO")
 
     # totais
     real["safra"] = safra(real["data"])
@@ -94,7 +94,7 @@ def main(pasta):
     checa("total por safra x conta (todas as combinacoes)", (j.pq - j.g).abs().max() < TOL,
           f"{len(j)} combinacoes, dif max {(j.pq - j.g).abs().max():.6f}")
     esp2 = esperado.copy()
-    esp2.loc[esp2.id_lancamento.isin(sem_cad), "cod_cc"] = "SEM-CAD"
+    esp2.loc[esp2.id_lancamento.isin(sem_cad), "cod_cc"] = "SEM CADASTRO"
     por_cc_r = real.groupby(["safra", "cod_cc"]).v.sum()
     por_cc_g = esp2.groupby(["safra", "cod_cc"]).v.sum()
     j2 = pd.concat([por_cc_r, por_cc_g], axis=1, keys=["pq", "g"]).fillna(0)
@@ -153,9 +153,9 @@ def main(pasta):
     checa("fOperacoes: area = verdade (7 areas x10 corrigidas)", da.max() < 0.001, f"dif max {da.max():.4f}")
     t_irrec = set(ea.reset_index().query("tipo_erro=='talhao_sem_cadastro'").id_registro) & set(ra[ra.cod_talhao.str.contains("T99")].id_apontamento)
     tal_ok = mm[mm.cod_talhao == mm.cod_talhao_g]
-    checa("fOperacoes: talhao = verdade, exceto irrecuperaveis (FZxxT99 > SEM-CAD)",
-          set(mm[mm.cod_talhao != mm.cod_talhao_g].index) == t_irrec and (mm.loc[list(t_irrec), "cod_talhao"] == "SEM-CAD").all(),
-          f"{len(t_irrec)} em SEM-CAD, {len(ea.reset_index().query('tipo_erro==\"talhao_sem_cadastro\"')) - len(t_irrec)} recuperados")
+    checa("fOperacoes: talhao = verdade, exceto irrecuperaveis (FZxxT99 > SEM CADASTRO)",
+          set(mm[mm.cod_talhao != mm.cod_talhao_g].index) == t_irrec and (mm.loc[list(t_irrec), "cod_talhao"] == "SEM CADASTRO").all(),
+          f"{len(t_irrec)} em SEM CADASTRO, {len(ea.reset_index().query('tipo_erro==\"talhao_sem_cadastro\"')) - len(t_irrec)} recuperados")
     for c in ["horas_maquina", "litros_diesel"]:
         a = mm[c].replace("", float("nan")).astype(float)
         b = mm[c + "_g"].map(num)
@@ -181,14 +181,21 @@ def main(pasta):
     checa("dConta: so contas analiticas (40) e todas as contas dos fatos existem", len(dc) == (pc.tipo_conta == "Analitica").sum() and set(real.cod_conta) | set(orc.cod_conta) <= set(dc.cod_conta), f"{len(dc)} contas")
     checa("dConta: grupo e subgrupo preenchidos", (dc.grupo != "").all() and (dc.subgrupo != "").all())
     cc = le(pasta, "dCentroCusto")
-    checa("dCentroCusto: todos os cc dos fatos existem (inclui SEM-CAD)", set(real.cod_cc) | set(orc.cod_cc) <= set(cc.cod_cc), f"{len(cc)} linhas")
+    checa("dCentroCusto: todos os cc dos fatos existem (inclui SEM CADASTRO)", set(real.cod_cc) | set(orc.cod_cc) <= set(cc.cod_cc), f"{len(cc)} linhas")
     tl = le(pasta, "dTalhao")
-    checa("dTalhao: todos os talhoes dos fatos existem (inclui SEM-CAD)", set(op.cod_talhao) | set(ins.cod_talhao) | set(pr.cod_talhao) <= set(tl.cod_talhao), f"{len(tl)} linhas")
+    checa("dTalhao: todos os talhoes dos fatos existem (inclui SEM CADASTRO)", set(op.cod_talhao) | set(ins.cod_talhao) | set(pr.cod_talhao) <= set(tl.cod_talhao), f"{len(tl)} linhas")
+    fz = le(pasta, "dFazenda")
+    checa("dFazenda: 3 fazendas + CORP + SEM CADASTRO e todas as fazendas de dTalhao e dCentroCusto existem",
+          len(fz) == 5 and set(tl.cod_fazenda) | set(cc.cod_fazenda) <= set(fz.cod_fazenda), f"{len(fz)} linhas")
+    cu = le(pasta, "dCultura")
+    checa("dCultura: soja, milho, NA e SEM CADASTRO; todas as culturas dos fatos e dos centros existem",
+          len(cu) == 4 and set(op.cod_cultura) | set(ins.cod_cultura) | set(pr.cod_cultura) | set(cc.cod_cultura) <= set(cu.cod_cultura), f"{len(cu)} linhas")
     ca = le(pasta, "dCalendario")
     s_map = ca.set_index("Data").AnoSafra
     checa("dCalendario: ano-safra set-ago", s_map["2025-08-31"] == "2024/25" and s_map["2025-09-01"] == "2025/26" and s_map["2027-08-31"] == "2026/27")
     checa("dCalendario: cobre todas as datas de fRealizado, fOrcado e fOperacoes", set(real.data) | set(orc.data) | set(op.data) <= set(ca.Data))
     checa("dCalendario: Data sem repeticao", ca.Data.is_unique, f"{len(ca)} dias")
+    checa("dCalendario: 01/09/2022 a 31/08/2027 (1.826 dias)", ca.Data.min() == "2022-09-01" and ca.Data.max() == "2027-08-31" and len(ca) == 1826, f"{ca.Data.min()} a {ca.Data.max()}")
 
     print()
     print("RESULTADO:", "TUDO OK" if not falhas else f"{len(falhas)} FALHA(S): {falhas}")

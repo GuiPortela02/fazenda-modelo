@@ -6,7 +6,7 @@ Executado em 20/12/2026 com Power BI Desktop 2.155.756.0 (26.06); ver [ambiente.
 ## Como foi conferido
 
 O gerador da F1 guardou a "resposta certa" em `docs/gabarito/` (lançamentos limpos, lista de erros injetados, conferência do orçamento).
-Depois de atualizar o modelo, as 15 tabelas finais são exportadas e comparadas com o gabarito pelo script `scripts/validacao/validar_f2.py`.
+Depois de atualizar o modelo, as tabelas finais (16 desde a F3, com `dFazenda`) são exportadas e comparadas com o gabarito pelo script `scripts/validacao/validar_f2.py`.
 
 Para repetir (com `FazendaModelo.pbip` aberto no Power BI Desktop e `pPastaDados` apontando para `data/raw`):
 
@@ -22,7 +22,7 @@ Ele usa só consultas de leitura ao modelo; nenhuma medida DAX do modelo é usad
 
 | Tabela | Linhas | Tabela | Linhas |
 |---|---:|---|---:|
-| fRealizado | 8.826 | dCalendario | 1.095 |
+| fRealizado | 8.826 | dCalendario | 1.826 |
 | fExcecoes | 9 | dConta | 40 |
 | fOrcado | 2.223 | dCentroCusto | 11 |
 | fOperacoes | 3.404 | dTalhao | 41 |
@@ -39,7 +39,7 @@ Ele usa só consultas de leitura ao modelo; nenhuma medida DAX do modelo é usad
 | `fRealizado` + `fExcecoes` | 8.826 + 9 = **8.835** (os 9 valores nulos vão para `fExcecoes`) |
 | `id_lancamento` | iguais aos do gabarito, sem repetição |
 | Valor, data e conta, linha a linha | sem diferença (inclui as 71 contas inativas remapeadas pelo histórico) |
-| Centro de custo | 40 recuperados; **13 ficam em `SEM-CAD`** (código irrecuperável, R$ 313.725,57) |
+| Centro de custo | 40 recuperados; **13 ficam em `SEM CADASTRO`** (código irrecuperável, R$ 313.725,57) |
 | Fornecedor | 265 padronizados, 0 diferentes da grafia original; 32 fornecedores distintos |
 | Duplicidade exata (35) | 1 linha de cada mantida |
 | Duplicidade por documento (27) | 0 presentes (todas removidas) |
@@ -84,11 +84,11 @@ Total realizado por safra (diferença para o gabarito: R$ 0,0000 nas três; tamb
 
 ## Operações, insumos e demais tabelas
 
-- `fOperacoes`: 3.404 linhas (= apontamentos do ERP); datas e áreas iguais à verdade (7 áreas ×10 corrigidas); talhões: 18 recuperados e **9 em `SEM-CAD`**; 452 horas de máquina vazias preservadas (serviço terceirizado, não é erro).
+- `fOperacoes`: 3.404 linhas (= apontamentos do ERP); datas e áreas iguais à verdade (7 áreas ×10 corrigidas); talhões: 18 recuperados e **9 em `SEM CADASTRO`**; 452 horas de máquina vazias preservadas (serviço terceirizado, não é erro).
 - `fInsumos`: 8.379 linhas, R$ 162.856.204,18.
 - `fProducao` (204), `fPrecoDiesel` (282) e `fPremissas` (114): linhas conferem com os CSVs.
-- `dConta`, `dCentroCusto`, `dTalhao`: cobrem todos os códigos usados pelos fatos (inclui `SEM-CAD`).
-- `dCalendario`: 01/09/2024 a 31/08/2027, 1.095 dias sem repetição; 31/08/2025 cai na safra 2024/25, 01/09/2025 na 2025/26 e 31/08/2027 na 2026/27; cobre todas as datas dos fatos.
+- `dConta`, `dCentroCusto`, `dTalhao`: cobrem todos os códigos usados pelos fatos (inclui `SEM CADASTRO`).
+- `dCalendario`: 01/09/2022 a 31/08/2027, 1.826 dias sem repetição; 31/08/2025 cai na safra 2024/25, 01/09/2025 na 2025/26 e 31/08/2027 na 2026/27; cobre todas as datas dos fatos.
 
 ## Teste do parâmetro `pPastaDados`
 
@@ -99,5 +99,5 @@ Total realizado por safra (diferença para o gabarito: R$ 0,0000 nas três; tamb
 ## O que fica de fora (por decisão)
 
 - **9 valores nulos:** ficam em `fExcecoes`; sem valor inventado.
-- **13 lançamentos e 9 apontamentos** com código sem cadastro e irrecuperável: entram em `SEM-CAD`.
+- **13 lançamentos e 9 apontamentos** com código sem cadastro e irrecuperável: entram em `SEM CADASTRO`.
 - Relacionamentos (F3) e medidas DAX (F4): não fazem parte da F2.

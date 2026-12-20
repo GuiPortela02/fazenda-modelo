@@ -11,8 +11,8 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 | Fase | Conteudo | Situacao |
 |---|---|---|
 | F1 | Cenario e dados (gerador, `data/raw/`, premissas, dicionario, checagem) | **feita e aprovada** |
-| F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita** (local, validada contra o gabarito; aguardando aprovacao) |
-| F3 | Relacionamentos (modelo estrela) | a fazer |
+| F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita e aprovada** |
+| F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita** (local, 73 testes OK; aguardando aprovacao) |
 | F4+ | Medidas DAX, relatorio, rateio, documentacao | a fazer |
 
 Repositorio **local**: ainda nao publicado.
@@ -53,8 +53,8 @@ FazendaModelo.SemanticModel/   modelo semantico: consultas do Power Query e tabe
 FazendaModelo.Report/          relatorio (vazio ate a F5)
 data/raw/                      fontes simuladas (CSV padrao ERP brasileiro + orcamento.xlsx)
 scripts/gerador/               gerador (semente fixa), baixar_anp.py, checagem.py, gerar_docs.py
-scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (conferem o Power Query com o gabarito)
-docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, gabarito/
+scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (Power Query x gabarito) e validar_modelo.ps1 (modelo)
+docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, modelo, validacao-f3, gabarito/
 ```
 
 ## Como reproduzir os dados
@@ -70,3 +70,5 @@ A saida e identica a cada execucao (semente fixa).
 - [Checagem de sanidade](docs/checagem-sanidade.md)
 - [Power Query: o que cada consulta faz](docs/power-query.md)
 - [Validacao da F2 contra o gabarito](docs/validacao-f2.md)
+- [Modelo semantico (estrela, relacionamentos, grao)](docs/modelo.md)
+- [Validacao da F3 (integridade e filtros)](docs/validacao-f3.md)
