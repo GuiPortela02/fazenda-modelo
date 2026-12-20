@@ -57,7 +57,7 @@ def tabela(df, cols=None):
 
 md = ["# Checagem de sanidade - Fase F1", "",
       "Gerado por `scripts/gerador/checagem.py`, lendo apenas `data/raw/` (como o Power BI leria) e comparando com `docs/gabarito/`.",
-      "Todos os valores sao ficticios (exceto o diesel da ANP).", ""]
+      "Todos os valores são fictícios (exceto o diesel da ANP).", ""]
 ok_geral = True
 
 
@@ -74,18 +74,18 @@ tal["area"] = tal.area_ha.map(num)
 area_tot = tal.area.sum()
 area_soj = area_tot
 area_mil = tal[tal.tem_milho_2a_safra == "S"].area.sum()
-linhas = [teste("3 fazendas", len(faz) == 3), teste("40 talhoes", len(tal) == 40),
-          teste("area total = 12.000 ha", abs(area_tot - 12000) < 0.01, f"{area_tot:,.1f} ha"),
-          teste("area por fazenda confere com o cadastro", all(abs(tal[tal.cod_fazenda == r.cod_fazenda].area.sum() - num(r.area_total_ha)) < 0.01 for r in faz.itertuples())),
-          teste("area arrendada entre 25% e 45%", 0.25 < tal[tal.regime_posse == "Arrendada"].area.sum() / area_tot < 0.45,
+linhas = [teste("3 fazendas", len(faz) == 3), teste("40 talhões", len(tal) == 40),
+          teste("área total = 12.000 ha", abs(area_tot - 12000) < 0.01, f"{area_tot:,.1f} ha"),
+          teste("área por fazenda confere com o cadastro", all(abs(tal[tal.cod_fazenda == r.cod_fazenda].area.sum() - num(r.area_total_ha)) < 0.01 for r in faz.itertuples())),
+          teste("área arrendada entre 25% e 45%", 0.25 < tal[tal.regime_posse == "Arrendada"].area.sum() / area_tot < 0.45,
                 f"{tal[tal.regime_posse == 'Arrendada'].area.sum() / area_tot:.1%}")]
 md += ["## 1. Cadastros", "", *linhas, "",
-      f"- Soja: {area_soj:,.1f} ha | Milho 2a safra: {area_mil:,.1f} ha ({area_mil / area_tot:.1%} da area) | "
-      f"{(tal.tem_milho_2a_safra == 'S').sum()} talhoes com milho", ""]
+      f"- Soja: {area_soj:,.1f} ha | Milho 2a safra: {area_mil:,.1f} ha ({area_mil / area_tot:.1%} da área) | "
+      f"{(tal.tem_milho_2a_safra == 'S').sum()} talhões com milho", ""]
 cc_validos, tal_validos = set(cc.cod_cc), set(tal.cod_talhao)
 contas_ativas = set(pc[pc.ativo == "S"].cod_conta)
 
-# ---------------------------------------------------------------- orcamento
+# ---------------------------------------------------------------- orçamento
 orc_conf = pd.read_csv(GAB / "orcamento_conferencia.csv", sep=";", dtype=str)
 orc_conf["v"] = orc_conf.valor.map(num)
 orc_rows = []
@@ -101,11 +101,11 @@ for aba in xl.sheet_names:
 ORC = pd.concat(orc_rows)
 orc_s = ORC.groupby("safra").valor.sum().round(2)
 conf_s = orc_conf.groupby("safra").v.sum().round(2)
-md += ["## 2. Orcamento (orcamento.xlsx, uma aba por safra)", "",
+md += ["## 2. Orçamento (orcamento.xlsx, uma aba por safra)", "",
        teste("3 abas (2024-25, 2025-26, 2026-27), meses nas colunas", xl.sheet_names == ["2024-25", "2025-26", "2026-27"]),
        teste("soma das abas = gabarito do gerador", all(abs(orc_s[s] - conf_s[s]) < 1 for s in conf_s.index),
              "; ".join(f"{s}: {brl(orc_s[s])}" for s in orc_s.index)),
-       teste("todos os centros de custo e contas do orcamento existem nos cadastros", set(ORC["Centro de custo"]) <= cc_validos and set(ORC.Conta) <= contas_ativas), ""]
+       teste("todos os centros de custo e contas do orçamento existem nos cadastros", set(ORC["Centro de custo"]) <= cc_validos and set(ORC.Conta) <= contas_ativas), ""]
 
 # ---------------------------------------------------------------- realizado
 raw = lc("lancamentos_realizados.csv")
@@ -146,30 +146,30 @@ vv = verdade.set_index("id_lancamento")
 for r in nulos.itertuples():
     perdido[safra(parse_data(vv.loc[r.id_registro, "data"]))] = perdido.get(safra(parse_data(vv.loc[r.id_registro, "data"])), 0) + vv.loc[r.id_registro, "v"]
 cmp_ = pd.DataFrame({"safra": v_s.index, "verdade (gabarito)": [brl(x) for x in v_s.values],
-                     "apos limpeza simples": [brl(l_s.get(s, 0)) for s in v_s.index],
-                     "diferenca": [brl(l_s.get(s, 0) - v_s[s]) for s in v_s.index],
-                     "so valores nulos explicam?": ["sim" if abs((l_s.get(s, 0) - v_s[s]) + perdido.get(s, 0)) < 1 else "NAO" for s in v_s.index]})
+                     "após limpeza simples": [brl(l_s.get(s, 0)) for s in v_s.index],
+                     "diferença": [brl(l_s.get(s, 0) - v_s[s]) for s in v_s.index],
+                     "só valores nulos explicam?": ["sim" if abs((l_s.get(s, 0) - v_s[s]) + perdido.get(s, 0)) < 1 else "NAO" for s in v_s.index]})
 ok_geral &= (cmp_.iloc[:, -1] == "sim").all()
 bruto_s = raw.assign(safra=raw.data.map(safra)).groupby("safra").valor_n.sum().round(2)
 
-# orcado x realizado (base: verdade)
+# orçado x realizado (base: verdade)
 oxr = pd.DataFrame({"safra": conf_s.index, "orcado_safra_completa": [brl(conf_s[s]) for s in conf_s.index],
                     "realizado": [brl(v_s.get(s, 0)) for s in conf_s.index]})
 oxr["desvio_%"] = [f"{(v_s.get(s, 0) / conf_s[s] - 1) * 100:+.1f}%" for s in conf_s.index]
-# 2026/27: comparar so set-nov
+# 2026/27: comparar só set-nov
 orc_parc = ORC[ORC.safra == "2026/27"]
 orc_parc = orc_parc[orc_parc.mes.isin(["set/26", "out/26", "nov/26"])].valor.sum()
-md += ["## 3. Lancamentos realizados (ERP)", "",
-       f"- {n_raw} linhas no arquivo; {len(verdade)} lancamentos verdadeiros (gabarito); datas de {raw.data.min():%d/%m/%Y} a {raw.data.max():%d/%m/%Y}",
-       teste("2026/27 so tem realizado ate 30/11/2026", raw.data.max() <= pd.Timestamp(2026, 11, 30), f"ultimo dia {raw.data.max():%d/%m/%Y}"), "",
+md += ["## 3. Lançamentos realizados (ERP)", "",
+       f"- {n_raw} linhas no arquivo; {len(verdade)} lançamentos verdadeiros (gabarito); datas de {raw.data.min():%d/%m/%Y} a {raw.data.max():%d/%m/%Y}",
+       teste("2026/27 só tem realizado até 30/11/2026", raw.data.max() <= pd.Timestamp(2026, 11, 30), f"último dia {raw.data.max():%d/%m/%Y}"), "",
        "### 3.1 Erros injetados: detectado no arquivo x documentado no gabarito", "", tabela(tb), "",
-       f"Total de erros documentados em lancamentos: {int(g.sum())} (fornecedor_variacao: {int(g.get('fornecedor_variacao', 0))}, "
-       f"nao afeta valores). Em apontamentos: {int((gabr.arquivo == 'apontamentos_operacionais.csv').sum())}.", "",
+       f"Total de erros documentados em lançamentos: {int(g.sum())} (fornecedor_variacao: {int(g.get('fornecedor_variacao', 0))}, "
+       f"não afeta valores). Em apontamentos: {int((gabr.arquivo == 'apontamentos_operacionais.csv').sum())}.", "",
        "### 3.2 Total por safra: arquivo bruto x limpeza simples x verdade", "",
        tabela(pd.DataFrame({"safra": v_s.index, "bruto (com erros)": [brl(bruto_s.get(s, 0)) for s in v_s.index]}).merge(cmp_, on="safra")), "",
        "O bruto fica acima da verdade por causa das duplicidades; a limpeza simples (datas, valores, duplicidade) recupera a verdade, exceto pelos valores nulos (perdidos).", "",
-       "### 3.3 Orcado x realizado por safra", "", tabela(oxr), "",
-       f"2026/27 e parcial: realizado ate nov/26 = {brl(v_s.get('2026/27', 0))} contra orcado de set a nov/26 = {brl(orc_parc)} "
+       "### 3.3 Orçado x realizado por safra", "", tabela(oxr), "",
+       f"2026/27 é parcial: realizado até nov/26 = {brl(v_s.get('2026/27', 0))} contra orçado de set a nov/26 = {brl(orc_parc)} "
        f"({(v_s.get('2026/27', 0) / orc_parc - 1) * 100:+.1f}%).", ""]
 
 # ---------------------------------------------------------------- custo por ha
@@ -184,9 +184,9 @@ for s in sorted(v.safra.unique()):
     row = {"safra": s}
     for c, area in (("SOJ", area_soj), ("MIL", area_mil)):
         row[f"{c} realizado R$/ha"] = f"{sub[sub.cultura == c].v.sum() / area:,.0f}".replace(",", ".")
-        row[f"{c} orcado R$/ha"] = f"{orcs[orcs.cultura == c].valor.sum() / area:,.0f}".replace(",", ".")
-    row["FRT R$/ha fisico"] = f"{sub[sub.cultura == 'FRT'].v.sum() / area_tot:,.0f}".replace(",", ".")
-    row["ADM R$/ha fisico"] = f"{sub[sub.cultura == 'CEN'].v.sum() / area_tot:,.0f}".replace(",", ".")
+        row[f"{c} orçado R$/ha"] = f"{orcs[orcs.cultura == c].valor.sum() / area:,.0f}".replace(",", ".")
+    row["FRT R$/ha físico"] = f"{sub[sub.cultura == 'FRT'].v.sum() / area_tot:,.0f}".replace(",", ".")
+    row["ADM R$/ha físico"] = f"{sub[sub.cultura == 'CEN'].v.sum() / area_tot:,.0f}".replace(",", ".")
     linhas_ha.append(row)
 
 # desvio por grupo de contas (nivel 2) nas safras fechadas
@@ -202,13 +202,13 @@ for s_ in ("2024/25", "2025/26"):
         if gg.endswith("99"):
             continue
         linhas_g.append(dict(safra=s_, grupo=f"{gg} {desc2.get(gg, '')}", orcado=brl(o.get(gg, 0)), realizado=brl(r_.get(gg, 0)),
-                             **{"desvio %": f"{(r_.get(gg, 0) / o.get(gg, 1) - 1) * 100:+.1f}%" if o.get(gg, 0) else "sem orcamento"}))
-md += ["### 3.4 Desvio por grupo de contas (safras fechadas)", "", tabela(pd.DataFrame(linhas_g)), ""]
+                             **{"desvio %": f"{(r_.get(gg, 0) / o.get(gg, 1) - 1) * 100:+.1f}%" if o.get(gg, 0) else "sem orçamento"}))
+md += ["### 3.4 Desvio por grupo de contas (safras fechadas)", "", tabela(pd.DataFrame(linhas_g).rename(columns={"orcado": "orçado"})), ""]
 
 md += ["## 4. Custo por hectare (centros de custo diretos; FRT e ADM ainda sem rateio)", "",
        tabela(pd.DataFrame(linhas_ha)), "",
-       "2026/27 e parcial (set a nov/26), por isso o R$/ha realizado e bem menor que o orcado da safra inteira.", ""]
-# custo por ha completo = direto + frota rateada por area cultivada + adm por area
+       "2026/27 é parcial (set a nov/26), por isso o R$/ha realizado é bem menor que o orçado da safra inteira.", ""]
+# custo por ha completo = direto + frota rateada por área cultivada + adm por área
 ha_full = []
 for s in ("2024/25", "2025/26"):
     sub = v[v.safra == s]
@@ -219,12 +219,12 @@ for s in ("2024/25", "2025/26"):
         d = sub[sub.cultura == c].v.sum()
         ha_full.append(dict(safra=s, cultura=c, direto=round(d / area), frota_rateada=round(frt * area / area_cult / area),
                             adm_rateada=round(adm * area / area_cult / area), total=round((d + frt * area / area_cult + adm * area / area_cult) / area)))
-md += ["Custo total por ha com rateio **simples** de frota e administracao por area cultivada (so para sanidade; o rateio definitivo e da F4):", "",
+md += ["Custo total por ha com rateio **simples** de frota e administração por área cultivada (só para sanidade; o rateio definitivo é da F4):", "",
        tabela(pd.DataFrame(ha_full).assign(**{k: (lambda d, k=k: d[k].map(lambda x: f"{x:,.0f}".replace(",", "."))) for k in ["direto", "frota_rateada", "adm_rateada", "total"]})), "",
-       "Referencia de ordem de grandeza (IMEA/Senar-MT, CPA-MT 2025/26, citada em `docs/premissas.md`): soja ~ R$ 6.000/ha de custo operacional efetivo; milho 2a safra ~ R$ 4.800/ha. "
-       "Os valores deste projeto sao ficticios e so devem estar na mesma ordem de grandeza.", ""]
+       "Referência de ordem de grandeza (IMEA/Senar-MT, CPA-MT 2025/26, citada em `docs/premissas.md`): soja ~ R$ 6.000/ha de custo operacional efetivo; milho 2a safra ~ R$ 4.800/ha. "
+       "Os valores deste projeto são fictícios e só devem estar na mesma ordem de grandeza.", ""]
 
-# ---------------------------------------------------------------- insumos, diesel, apontamentos, producao
+# ---------------------------------------------------------------- insumos, diesel, apontamentos, produção
 im = lc("insumos_movimentacao.csv")
 im["valor_n"] = im.valor.map(num)
 im["data"] = im.data.map(parse_data)
@@ -250,15 +250,15 @@ prod["sc"] = prod.producao_realizada_sc.map(num)
 pr_ag = prod.dropna(subset=["sc"]).groupby(["safra", "cod_cultura"]).agg(area=("area", "sum"), sc=("sc", "sum"))
 pr_ag["sc_ha"] = pr_ag.sc / pr_ag.area
 md += ["## 5. Outras fontes", "",
-       teste("cada movimento de insumo liga a um lancamento e soma igual ao lancamento (bottom-up)", len(vi) > 0 and (vi.ins.round(2) - vi.v.round(2)).abs().max() < 0.011,
-             f"{len(im)} movimentos em {im.id_lancamento.nunique()} lancamentos"),
-       teste("diesel ANP: MT, S10, ate nov/2026, com fonte, URL e data de acesso", len(dsl_mt) >= 46 and dsl.data_acesso.nunique() == 1,
+       teste("cada movimento de insumo liga a um lançamento e soma igual ao lançamento (bottom-up)", len(vi) > 0 and (vi.ins.round(2) - vi.v.round(2)).abs().max() < 0.011,
+             f"{len(im)} movimentos em {im.id_lancamento.nunique()} lançamentos"),
+       teste("diesel ANP: MT, S10, até nov/2026, com fonte, URL e data de acesso", len(dsl_mt) >= 46 and dsl.data_acesso.nunique() == 1,
              f"{len(dsl)} linhas; acesso em {dsl.data_acesso.iloc[0]}"), "",
        "Apontamentos: erros injetados x detectados", "", tabela(tb_ap), "",
        "Litros de diesel apontados por safra: " + "; ".join(f"{k}: {x:,.0f} l".replace(",", ".") for k, x in lit_safra.items()), "",
-       "Producao realizada (safras fechadas):", "",
+       "Produção realizada (safras fechadas):", "",
        tabela(pr_ag.reset_index().assign(area=lambda d: d.area.map(lambda x: f"{x:,.0f}".replace(",", ".")),
-                                         sc=lambda d: d.sc.map(lambda x: f"{x:,.0f}".replace(",", ".")), sc_ha=lambda d: d.sc_ha.map(lambda x: f"{x:.1f}"))), ""]
+                                         sc=lambda d: d.sc.map(lambda x: f"{x:,.0f}".replace(",", ".")), sc_ha=lambda d: d.sc_ha.map(lambda x: f"{x:.1f}")).rename(columns={"area": "área"})), ""]
 
 md += ["## Resultado", "", "**TODOS OS TESTES PASSARAM**" if ok_geral else "**HA FALHAS: veja linhas FALHA/NAO acima**", ""]
 (DOCS / "checagem-sanidade.md").write_text("\n".join(md), encoding="utf-8")

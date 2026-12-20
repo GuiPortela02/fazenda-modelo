@@ -1,28 +1,28 @@
 # Checagem de sanidade - Fase F1
 
 Gerado por `scripts/gerador/checagem.py`, lendo apenas `data/raw/` (como o Power BI leria) e comparando com `docs/gabarito/`.
-Todos os valores sao ficticios (exceto o diesel da ANP).
+Todos os valores são fictícios (exceto o diesel da ANP).
 
 ## 1. Cadastros
 
 - OK   3 fazendas
-- OK   40 talhoes
-- OK   area total = 12.000 ha (12,000.0 ha)
-- OK   area por fazenda confere com o cadastro
-- OK   area arrendada entre 25% e 45% (41.6%)
+- OK   40 talhões
+- OK   área total = 12.000 ha (12,000.0 ha)
+- OK   área por fazenda confere com o cadastro
+- OK   área arrendada entre 25% e 45% (41.6%)
 
-- Soja: 12,000.0 ha | Milho 2a safra: 8,777.8 ha (73.1% da area) | 28 talhoes com milho
+- Soja: 12,000.0 ha | Milho 2a safra: 8,777.8 ha (73.1% da área) | 28 talhões com milho
 
-## 2. Orcamento (orcamento.xlsx, uma aba por safra)
+## 2. Orçamento (orcamento.xlsx, uma aba por safra)
 
 - OK   3 abas (2024-25, 2025-26, 2026-27), meses nas colunas
 - OK   soma das abas = gabarito do gerador (2024/25: 107.047.178,84; 2025/26: 111.691.302,54; 2026/27: 111.801.645,27)
-- OK   todos os centros de custo e contas do orcamento existem nos cadastros
+- OK   todos os centros de custo e contas do orçamento existem nos cadastros
 
-## 3. Lancamentos realizados (ERP)
+## 3. Lançamentos realizados (ERP)
 
-- 8897 linhas no arquivo; 8835 lancamentos verdadeiros (gabarito); datas de 01/09/2024 a 30/11/2026
-- OK   2026/27 so tem realizado ate 30/11/2026 (ultimo dia 30/11/2026)
+- 8897 linhas no arquivo; 8835 lançamentos verdadeiros (gabarito); datas de 01/09/2024 a 30/11/2026
+- OK   2026/27 só tem realizado até 30/11/2026 (último dia 30/11/2026)
 
 ### 3.1 Erros injetados: detectado no arquivo x documentado no gabarito
 
@@ -36,11 +36,11 @@ Todos os valores sao ficticios (exceto o diesel da ANP).
 | duplicidade_exata (mesma linha, mesmo id) | 35 | 35 | sim |
 | duplicidade_documento (id novo) | 27 | 27 | sim |
 
-Total de erros documentados em lancamentos: 620 (fornecedor_variacao: 265, nao afeta valores). Em apontamentos: 68.
+Total de erros documentados em lançamentos: 620 (fornecedor_variacao: 265, não afeta valores). Em apontamentos: 68.
 
 ### 3.2 Total por safra: arquivo bruto x limpeza simples x verdade
 
-| safra | bruto (com erros) | verdade (gabarito) | apos limpeza simples | diferenca | so valores nulos explicam? |
+| safra | bruto (com erros) | verdade (gabarito) | após limpeza simples | diferença | só valores nulos explicam? |
 |---|---|---|---|---|---|
 | 2024/25 | 111.760.931,88 | 111.082.218,50 | 110.986.134,24 | -96.084,26 | sim |
 | 2025/26 | 112.052.775,43 | 111.452.639,08 | 111.412.524,98 | -40.114,10 | sim |
@@ -48,7 +48,7 @@ Total de erros documentados em lancamentos: 620 (fornecedor_variacao: 265, nao a
 
 O bruto fica acima da verdade por causa das duplicidades; a limpeza simples (datas, valores, duplicidade) recupera a verdade, exceto pelos valores nulos (perdidos).
 
-### 3.3 Orcado x realizado por safra
+### 3.3 Orçado x realizado por safra
 
 | safra | orcado_safra_completa | realizado | desvio_% |
 |---|---|---|---|
@@ -56,11 +56,11 @@ O bruto fica acima da verdade por causa das duplicidades; a limpeza simples (dat
 | 2025/26 | 111.691.302,54 | 111.452.639,08 | -0.2% |
 | 2026/27 | 111.801.645,27 | 39.423.879,53 | -64.7% |
 
-2026/27 e parcial: realizado ate nov/26 = 39.423.879,53 contra orcado de set a nov/26 = 38.029.962,76 (+3.7%).
+2026/27 é parcial: realizado até nov/26 = 39.423.879,53 contra orçado de set a nov/26 = 38.029.962,76 (+3.7%).
 
 ### 3.4 Desvio por grupo de contas (safras fechadas)
 
-| safra | grupo | orcado | realizado | desvio % |
+| safra | grupo | orçado | realizado | desvio % |
 |---|---|---|---|---|
 | 2024/25 | 1.01 Sementes e tratamentos | 10.865.790,42 | 10.758.224,95 | -1.0% |
 | 2024/25 | 1.02 Fertilizantes e corretivos | 35.195.921,00 | 37.450.918,91 | +6.4% |
@@ -89,15 +89,15 @@ O bruto fica acima da verdade por causa das duplicidades; a limpeza simples (dat
 
 ## 4. Custo por hectare (centros de custo diretos; FRT e ADM ainda sem rateio)
 
-| safra | SOJ realizado R$/ha | SOJ orcado R$/ha | MIL realizado R$/ha | MIL orcado R$/ha | FRT R$/ha fisico | ADM R$/ha fisico |
+| safra | SOJ realizado R$/ha | SOJ orçado R$/ha | MIL realizado R$/ha | MIL orçado R$/ha | FRT R$/ha físico | ADM R$/ha físico |
 |---|---|---|---|---|---|---|
 | 2024/25 | 4.974 | 4.791 | 3.789 | 3.650 | 1.090 | 421 |
 | 2025/26 | 4.906 | 4.981 | 3.757 | 3.799 | 1.187 | 447 |
 | 2026/27 | 2.785 | 4.946 | 12 | 3.779 | 341 | 150 |
 
-2026/27 e parcial (set a nov/26), por isso o R$/ha realizado e bem menor que o orcado da safra inteira.
+2026/27 é parcial (set a nov/26), por isso o R$/ha realizado é bem menor que o orçado da safra inteira.
 
-Custo total por ha com rateio **simples** de frota e administracao por area cultivada (so para sanidade; o rateio definitivo e da F4):
+Custo total por ha com rateio **simples** de frota e administração por área cultivada (só para sanidade; o rateio definitivo é da F4):
 
 | safra | cultura | direto | frota_rateada | adm_rateada | total |
 |---|---|---|---|---|---|
@@ -106,12 +106,12 @@ Custo total por ha com rateio **simples** de frota e administracao por area cult
 | 2025/26 | SOJ | 4.906 | 686 | 258 | 5.849 |
 | 2025/26 | MIL | 3.757 | 686 | 258 | 4.700 |
 
-Referencia de ordem de grandeza (IMEA/Senar-MT, CPA-MT 2025/26, citada em `docs/premissas.md`): soja ~ R$ 6.000/ha de custo operacional efetivo; milho 2a safra ~ R$ 4.800/ha. Os valores deste projeto sao ficticios e so devem estar na mesma ordem de grandeza.
+Referência de ordem de grandeza (IMEA/Senar-MT, CPA-MT 2025/26, citada em `docs/premissas.md`): soja ~ R$ 6.000/ha de custo operacional efetivo; milho 2a safra ~ R$ 4.800/ha. Os valores deste projeto são fictícios e só devem estar na mesma ordem de grandeza.
 
 ## 5. Outras fontes
 
-- OK   cada movimento de insumo liga a um lancamento e soma igual ao lancamento (bottom-up) (8379 movimentos em 4694 lancamentos)
-- OK   diesel ANP: MT, S10, ate nov/2026, com fonte, URL e data de acesso (282 linhas; acesso em 20/12/2026)
+- OK   cada movimento de insumo liga a um lançamento e soma igual ao lançamento (bottom-up) (8379 movimentos em 4694 lançamentos)
+- OK   diesel ANP: MT, S10, até nov/2026, com fonte, URL e data de acesso (282 linhas; acesso em 20/12/2026)
 
 Apontamentos: erros injetados x detectados
 
@@ -123,9 +123,9 @@ Apontamentos: erros injetados x detectados
 
 Litros de diesel apontados por safra: 2024/25: 771.122 l; 2025/26: 805.430 l; 2026/27: 259.117 l
 
-Producao realizada (safras fechadas):
+Produção realizada (safras fechadas):
 
-| safra | cod_cultura | area | sc | sc_ha |
+| safra | cod_cultura | área | sc | sc_ha |
 |---|---|---|---|---|
 | 2024/25 | MIL | 8.778 | 981.568 | 111.8 |
 | 2024/25 | SOJ | 12.000 | 770.888 | 64.2 |
