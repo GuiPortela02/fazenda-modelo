@@ -15,9 +15,8 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 | F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita e aprovada** |
 | F4 | Medidas DAX: tabela `_Medidas` (52 medidas em pastas), orcado x realizado, acumulado da safra, safra anterior, R$/ha com rateio separado, preco x quantidade dos insumos, diesel S10 MT | **feita e aprovada** |
 | F5 | Relatorio visual para a diretoria: 5 paginas (uma pergunta por pagina), tema "Dados no Agro - Solo e Sinal", prints em `docs/prints/` | **feita e aprovada** (106 conferencias de numeros OK + modelo 73 OK) |
-| F6 | Preparacao para publicar: autoria, README, varredura, rascunho em [docs/publicacao.md](docs/publicacao.md) | **feita** (aguardando o autor publicar) |
+| F6 | Preparacao para publicar: autoria, README, varredura, rascunho em [docs/publicacao.md](docs/publicacao.md) | **feita e publicada** |
 
-Repositorio **local**: ainda nao publicado no GitHub.
 
 ## Objetivo
 
@@ -90,7 +89,8 @@ docs/                          premissas, dicionario, erros injetados, checagem,
 ```powershell
 pip install -r scripts/gerador/requirements.txt
 python scripts/gerador/gerar_dados.py
-```n
+```
+
 A saida e identica a cada execucao (semente fixa). Detalhes em [docs/ambiente.md](docs/ambiente.md).
 
 **Validacoes** (Windows, com o projeto aberto no Power BI Desktop e o `pPastaDados` ajustado). Comandos e criterios em [docs/validacao-f2.md](docs/validacao-f2.md), [docs/validacao-f3.md](docs/validacao-f3.md) e [docs/validacao-f5.md](docs/validacao-f5.md):
