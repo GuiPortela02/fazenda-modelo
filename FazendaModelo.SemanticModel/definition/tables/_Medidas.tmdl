@@ -207,6 +207,287 @@ table _Medidas
 		displayFolder: Desvio
 		lineageTag: a6b1f5f7-2873-855e-1a36-af3b9492c572
 
+	/// Área plantada por cultura na safra (fProducao). Talhão com soja e milho 2ª safra soma as duas áreas. Lida sempre no nível da safra, mesmo com filtro de mês. Com várias safras no filtro, soma os hectares de cada safra.
+	measure 'Área plantada (ha)' =
+			CALCULATE (
+			    SUM ( fProducao[area_ha] ),
+			    REMOVEFILTERS ( dCalendario ),
+			    VALUES ( dCalendario[AnoSafra] )
+			)
+		formatString: #,0.0 "ha"
+		displayFolder: Por hectare
+		lineageTag: 892391b4-42bd-cbbf-80b6-fc5483e96142
+
+	/// Área física dos talhões (dTalhao), sem contar duas vezes o talhão com soja e milho.
+	measure 'Área física (ha)' = SUM ( dTalhao[area_ha] )
+		formatString: #,0.0 "ha"
+		displayFolder: Por hectare
+		lineageTag: a9e70fc1-58dc-feda-98da-f595ff3ff5db
+
+	/// Realizado só dos centros de custo produtivos (soja e milho de cada fazenda). Sem frota, administração e SEM CADASTRO.
+	measure 'Realizado direto' = CALCULATE ( [Realizado], KEEPFILTERS ( dCentroCusto[tipo_cc] = "Produtivo" ) )
+		formatString: "R$" #,0.00
+		displayFolder: Por hectare
+		lineageTag: 87752d3a-1173-45c2-9e41-dc6e68a6a1c8
+
+	/// Orçado só dos centros de custo produtivos (soja e milho de cada fazenda).
+	measure 'Orçado direto' = CALCULATE ( [Orçado], KEEPFILTERS ( dCentroCusto[tipo_cc] = "Produtivo" ) )
+		formatString: "R$" #,0.00
+		displayFolder: Por hectare
+		lineageTag: 1699b4c0-0953-f101-292b-2f1d853d82d9
+
+	/// Medida separada de rateio. Parte da frota e da administração que cabe a cada fazenda e cultura. Frota de cada fazenda: pela área plantada de cada cultura na fazenda. Administração central: entre fazendas pela área física, depois entre culturas pela área plantada. Critérios do cadastro (criterio_rateio).
+	measure 'Custo indireto rateado (realizado)' =
+			VAR Grade =
+			    CROSSJOIN (
+			        VALUES ( dCalendario[AnoSafra] ),
+			        CALCULATETABLE (
+			            SUMMARIZE ( dCentroCusto, dCentroCusto[cod_fazenda], dCentroCusto[cod_cultura] ),
+			            KEEPFILTERS ( dCentroCusto[tipo_cc] = "Produtivo" )
+			        )
+			    )
+			RETURN
+			    SUMX (
+			        Grade,
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR Fazenda = dCentroCusto[cod_fazenda]
+			        VAR Cultura = dCentroCusto[cod_cultura]
+			        VAR AreaCultura =
+			            CALCULATE (
+			                SUM ( fProducao[area_ha] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dFazenda[cod_fazenda] = Fazenda, dCultura[cod_cultura] = Cultura
+			            )
+			        VAR AreaFazenda =
+			            CALCULATE (
+			                SUM ( fProducao[area_ha] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dFazenda[cod_fazenda] = Fazenda
+			            )
+			        VAR AreaFisicaFazenda =
+			            CALCULATE (
+			                SUM ( dTalhao[area_ha] ),
+			                REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ),
+			                dFazenda[cod_fazenda] = Fazenda
+			            )
+			        VAR AreaFisicaTotal =
+			            CALCULATE ( SUM ( dTalhao[area_ha] ), REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ) )
+			        VAR Frota =
+			            CALCULATE (
+			                [Realizado],
+			                REMOVEFILTERS ( dCentroCusto ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dCentroCusto[cod_fazenda] = Fazenda, dCentroCusto[tipo_cc] = "Indireto (frota)"
+			            )
+			        VAR Adm =
+			            CALCULATE (
+			                [Realizado],
+			                REMOVEFILTERS ( dCentroCusto ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dCentroCusto[tipo_cc] = "Administrativo"
+			            )
+			        RETURN
+			            ( Frota + Adm * DIVIDE ( AreaFisicaFazenda, AreaFisicaTotal ) ) * DIVIDE ( AreaCultura, AreaFazenda )
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Por hectare\Rateio
+		lineageTag: a770fe57-b5c9-bc97-4528-cb922436d5f9
+
+	/// Mesmo rateio do Custo indireto rateado (realizado), aplicado ao orçado da frota e da administração.
+	measure 'Custo indireto rateado (orçado)' =
+			VAR Grade =
+			    CROSSJOIN (
+			        VALUES ( dCalendario[AnoSafra] ),
+			        CALCULATETABLE (
+			            SUMMARIZE ( dCentroCusto, dCentroCusto[cod_fazenda], dCentroCusto[cod_cultura] ),
+			            KEEPFILTERS ( dCentroCusto[tipo_cc] = "Produtivo" )
+			        )
+			    )
+			RETURN
+			    SUMX (
+			        Grade,
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR Fazenda = dCentroCusto[cod_fazenda]
+			        VAR Cultura = dCentroCusto[cod_cultura]
+			        VAR AreaCultura =
+			            CALCULATE (
+			                SUM ( fProducao[area_ha] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dFazenda[cod_fazenda] = Fazenda, dCultura[cod_cultura] = Cultura
+			            )
+			        VAR AreaFazenda =
+			            CALCULATE (
+			                SUM ( fProducao[area_ha] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dFazenda[cod_fazenda] = Fazenda
+			            )
+			        VAR AreaFisicaFazenda =
+			            CALCULATE (
+			                SUM ( dTalhao[area_ha] ),
+			                REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ),
+			                dFazenda[cod_fazenda] = Fazenda
+			            )
+			        VAR AreaFisicaTotal =
+			            CALCULATE ( SUM ( dTalhao[area_ha] ), REMOVEFILTERS ( dTalhao ), REMOVEFILTERS ( dFazenda ) )
+			        VAR Frota =
+			            CALCULATE (
+			                [Orçado],
+			                REMOVEFILTERS ( dCentroCusto ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dCentroCusto[cod_fazenda] = Fazenda, dCentroCusto[tipo_cc] = "Indireto (frota)"
+			            )
+			        VAR Adm =
+			            CALCULATE (
+			                [Orçado],
+			                REMOVEFILTERS ( dCentroCusto ), REMOVEFILTERS ( dFazenda ), REMOVEFILTERS ( dCultura ),
+			                dCentroCusto[tipo_cc] = "Administrativo"
+			            )
+			        RETURN
+			            ( Frota + Adm * DIVIDE ( AreaFisicaFazenda, AreaFisicaTotal ) ) * DIVIDE ( AreaCultura, AreaFazenda )
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Por hectare\Rateio
+		lineageTag: 48a50a8f-8f09-9a63-2219-73be54d113ac
+
+	/// Realizado direto (inclui SEM CADASTRO, para nada sumir) mais a parte rateada da frota e da administração. No total, é igual ao Realizado.
+	measure 'Realizado com rateio' =
+			VAR Direto =
+			    CALCULATE ( [Realizado], KEEPFILTERS ( dCentroCusto[tipo_cc] IN { "Produtivo", "SEM CADASTRO" } ) )
+			RETURN
+			    Direto + [Custo indireto rateado (realizado)]
+		formatString: "R$" #,0.00
+		displayFolder: Por hectare\Rateio
+		lineageTag: d2167917-67c3-92c0-5163-74ddd5f64e47
+
+	/// Orçado direto mais a parte rateada do orçado da frota e da administração. No total, é igual ao Orçado.
+	measure 'Orçado com rateio' =
+			VAR Direto =
+			    CALCULATE ( [Orçado], KEEPFILTERS ( dCentroCusto[tipo_cc] IN { "Produtivo", "SEM CADASTRO" } ) )
+			RETURN
+			    Direto + [Custo indireto rateado (orçado)]
+		formatString: "R$" #,0.00
+		displayFolder: Por hectare\Rateio
+		lineageTag: 01ef3678-ba8d-b2ae-1970-38cd2e366b79
+
+	/// Realizado direto dividido pela área plantada. Em branco com filtro de talhão ou de centro de custo (o ERP não lança custo por talhão).
+	measure 'Realizado direto por ha' =
+			IF (
+			    NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Realizado direto], [Área plantada (ha)] )
+			)
+		formatString: """R$"" #,0.00"" /ha"""
+		displayFolder: Por hectare
+		lineageTag: eb711234-bc75-3481-7676-e7fa602292f2
+
+	/// Orçado direto dividido pela área plantada. Em branco com filtro de talhão ou de centro de custo.
+	measure 'Orçado direto por ha' =
+			IF (
+			    NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Orçado direto], [Área plantada (ha)] )
+			)
+		formatString: """R$"" #,0.00"" /ha"""
+		displayFolder: Por hectare
+		lineageTag: 1c582254-73d7-5809-df54-c814b16436a0
+
+	/// Custo total por hectare plantado (direto + frota e administração rateadas). Em branco com filtro de talhão ou de centro de custo.
+	measure 'Realizado com rateio por ha' =
+			IF (
+			    NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Realizado com rateio], [Área plantada (ha)] )
+			)
+		formatString: """R$"" #,0.00"" /ha"""
+		displayFolder: Por hectare
+		lineageTag: 95c32c52-239d-a2e7-9b8d-3730413a80c7
+
+	/// Orçado total por hectare plantado (direto + frota e administração rateadas). Em branco com filtro de talhão ou de centro de custo.
+	measure 'Orçado com rateio por ha' =
+			IF (
+			    NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Orçado com rateio], [Área plantada (ha)] )
+			)
+		formatString: """R$"" #,0.00"" /ha"""
+		displayFolder: Por hectare
+		lineageTag: 009ec394-f33f-b1e0-9bff-2da9f94ba426
+
+	/// Valor dos insumos aplicados (fInsumos) por hectare plantado. Funciona também por talhão, porque a movimentação de insumos tem talhão.
+	measure 'Insumos por ha' =
+			IF (
+			    NOT ISFILTERED ( dCentroCusto ),
+			    DIVIDE ( SUM ( fInsumos[valor] ), [Área plantada (ha)] )
+			)
+		formatString: """R$"" #,0.00"" /ha"""
+		displayFolder: Por hectare
+		lineageTag: f269e0ca-e950-114c-51de-c72955fe7555
+
+	/// Produção colhida em sacas de 60 kg. Só aparece quando o filtro de datas cobre safras inteiras (a produção é da safra, não do mês).
+	measure 'Produção realizada (sc)' = IF ( [_Contexto em safras inteiras], SUM ( fProducao[producao_realizada_sc] ) )
+		formatString: #,0 "sc"
+		displayFolder: Produção
+		lineageTag: 595c61c4-6f54-c89e-e234-cc68ee1cbb58
+
+	/// Área plantada x produtividade orçada, em sacas. Só com safras inteiras no filtro.
+	measure 'Produção orçada (sc)' =
+			IF (
+			    [_Contexto em safras inteiras],
+			    SUMX ( fProducao, fProducao[area_ha] * fProducao[produtividade_orcada_sc_ha] )
+			)
+		formatString: #,0 "sc"
+		displayFolder: Produção
+		lineageTag: 2470fefa-0149-7566-9ed7-b731886a433d
+
+	/// Área dos talhões que já têm produção registrada. Só com safras inteiras no filtro.
+	measure 'Área colhida (ha)' =
+			IF (
+			    [_Contexto em safras inteiras],
+			    CALCULATE ( SUM ( fProducao[area_ha] ), NOT ISBLANK ( fProducao[producao_realizada_sc] ) )
+			)
+		formatString: #,0.0 "ha"
+		displayFolder: Produção
+		lineageTag: 3bf84e12-94c5-b471-38ab-a6b96f4160b1
+
+	/// Produção realizada dividida pela área colhida. Só para uma cultura por vez (saca de soja e saca de milho não se somam).
+	measure 'Produtividade realizada (sc/ha)' =
+			IF (
+			    HASONEVALUE ( dCultura[cod_cultura] ),
+			    DIVIDE ( [Produção realizada (sc)], [Área colhida (ha)] )
+			)
+		formatString: #,0.0 "sc/ha"
+		displayFolder: Produção
+		lineageTag: ec653aab-f275-17fd-65b2-737e6863223f
+
+	/// Produção orçada dividida pela área plantada. Só para uma cultura por vez e safras inteiras.
+	measure 'Produtividade orçada (sc/ha)' =
+			IF (
+			    HASONEVALUE ( dCultura[cod_cultura] ) && [_Contexto em safras inteiras],
+			    DIVIDE ( [Produção orçada (sc)], SUM ( fProducao[area_ha] ) )
+			)
+		formatString: #,0.0 "sc/ha"
+		displayFolder: Produção
+		lineageTag: 83af6087-a5ea-5bef-6e44-d23d7eac0a7d
+
+	/// Realizado direto dividido pela produção colhida. Uma cultura por vez, safras inteiras e já colhidas. Em branco com filtro de talhão ou de centro de custo.
+	measure 'Custo direto por saca' =
+			IF (
+			    HASONEVALUE ( dCultura[cod_cultura] )
+			        && NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Realizado direto], [Produção realizada (sc)] )
+			)
+		formatString: """R$"" #,0.00"" /sc"""
+		displayFolder: Produção
+		lineageTag: 33de868c-fe6e-09fd-cecd-e4af1a9425cf
+
+	/// Realizado com rateio (direto + frota e administração) dividido pela produção colhida. Uma cultura por vez, safras inteiras e já colhidas.
+	measure 'Custo total por saca (com rateio)' =
+			IF (
+			    HASONEVALUE ( dCultura[cod_cultura] )
+			        && NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Realizado com rateio], [Produção realizada (sc)] )
+			)
+		formatString: """R$"" #,0.00"" /sc"""
+		displayFolder: Produção
+		lineageTag: 1ee8d9eb-c8a2-7391-cbad-52b2f7db8993
+
 	column 'Coluna oculta'
 		isHidden
 		lineageTag: c613ebba-2f3d-7689-50cf-15bfba60015d
