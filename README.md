@@ -13,10 +13,30 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 | F1 | Cenario e dados (gerador, `data/raw/`, premissas, dicionario, checagem) | **feita e aprovada** |
 | F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita e aprovada** |
 | F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita** (local, 73 testes OK; aguardando aprovacao) |
-| F4 | Medidas DAX: tabela `_Medidas` (52 medidas em pastas), orcado x realizado, acumulado da safra, safra anterior, R$/ha com rateio separado, preco x quantidade dos insumos, diesel S10 MT | **feita** (local, 55 testes OK; aguardando aprovacao) |
-| F5+ | Relatorio visual e documentacao final | a fazer |
+| F4 | Medidas DAX: tabela `_Medidas` (52 medidas em pastas), orcado x realizado, acumulado da safra, safra anterior, R$/ha com rateio separado, preco x quantidade dos insumos, diesel S10 MT | **feita e aprovada** |
+| F5 | Relatorio visual para a diretoria: 5 paginas (uma pergunta por pagina), tema "Dados no Agro - Solo e Sinal", prints em `docs/prints/` | **feita** (local, 106 conferencias de numeros OK + modelo 73 OK; aguardando aprovacao) |
+| F6+ | Documentacao final e publicacao | a fazer |
 
 Repositorio **local**: ainda nao publicado.
+
+## O relatorio
+
+Cada pagina responde a uma pergunta da diretoria, contada pelos desvios (realizado - orcado). Numeros ficticios; paginas, tema e decisoes em [docs/relatorio.md](docs/relatorio.md).
+
+| Pagina | Pergunta |
+|---|---|
+| 1. Visao executiva | A safra esta dentro do orcado? |
+| 2. Contas e centros de custo | Quais contas e centros de custo explicam o desvio? |
+| 3. Custo por hectare | Quanto custa cada hectare, por cultura, fazenda e talhao? |
+| 4. Preco x quantidade | O desvio dos insumos veio do preco ou da dose? |
+| 5. Insumos e combustivel | Compramos diesel e insumos melhor que o previsto? |
+
+![Pagina 1: visao executiva (dados ficticios)](docs/prints/p1-visao-executiva.png)
+
+Outras paginas: [contas e centros de custo](docs/prints/p2-contas-e-centros-de-custo.png) ·
+[custo por hectare](docs/prints/p3-custo-por-hectare.png) ·
+[preco x quantidade](docs/prints/p4-preco-x-quantidade.png) ·
+[insumos e diesel](docs/prints/p5-insumos-e-diesel.png)
 
 ## Licencas
 
@@ -51,11 +71,12 @@ Detalhes de cada consulta: [docs/power-query.md](docs/power-query.md).
 ```
 FazendaModelo.pbip             abre o projeto no Power BI Desktop
 FazendaModelo.SemanticModel/   modelo semantico: consultas do Power Query e tabelas (TMDL)
-FazendaModelo.Report/          relatorio (vazio ate a F5)
+FazendaModelo.Report/          relatorio (PBIR, 5 paginas); tema em StaticResources/RegisteredResources/
 data/raw/                      fontes simuladas (CSV padrao ERP brasileiro + orcamento.xlsx)
 scripts/gerador/               gerador (semente fixa), baixar_anp.py, checagem.py, gerar_docs.py
-scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (Power Query x gabarito), validar_modelo.ps1 (modelo), consultar_medidas.ps1 + conferir_medidas.py (medidas)
-docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, modelo, validacao-f3, medidas, validacao-f4, gabarito/
+scripts/relatorio/             gerar_relatorio.py (escreve as paginas do relatorio), capturar.ps1 + recortar.py (prints)
+scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (Power Query x gabarito), validar_modelo.ps1 (modelo), consultar_medidas.ps1 + conferir_medidas.py (medidas), rodar_consultas.ps1 + conferir_relatorio.py (relatorio)
+docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, modelo, validacao-f3, medidas, validacao-f4, relatorio, validacao-f5, prints/, gabarito/
 ```
 
 ## Como reproduzir os dados
@@ -75,3 +96,5 @@ A saida e identica a cada execucao (semente fixa).
 - [Validacao da F3 (integridade e filtros)](docs/validacao-f3.md)
 - [Medidas DAX (pastas, grao, rateio, preco x quantidade, diesel)](docs/medidas.md)
 - [Validacao da F4 (medidas x contas independentes)](docs/validacao-f4.md)
+- [Relatorio visual: paginas, tema e decisoes](docs/relatorio.md)
+- [Validacao da F5 (numeros do relatorio x F4)](docs/validacao-f5.md)
