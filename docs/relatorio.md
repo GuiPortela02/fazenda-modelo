@@ -31,7 +31,7 @@ Todos os números são **fictícios**. O único dado público real é o preço m
 
 ## Tema (identidade visual)
 
-Arquivo: `FazendaModelo.Report/StaticResources/RegisteredResources/DadosNoAgro_SoloESinal.json` ("Dados no Agro - Solo e Sinal"), feito a partir de `04-design/guia-de-marca.md`.
+Arquivo: `FazendaModelo.Report/StaticResources/RegisteredResources/DadosNoAgro_SoloESinal.json` ("Dados no Agro - Solo e Sinal"), feito a partir do guia de marca do projeto Dados no Agro.
 
 | Papel | Cor | Contraste no branco | Observação |
 |---|---|---|---|

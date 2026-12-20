@@ -18,3 +18,6 @@ Thumbs.db
 .DS_Store
 # Downloads brutos (a ANP e baixada por scripts/gerador/baixar_anp.py; so o recorte entra no repo)
 scripts/gerador/_cache/
+# Configuracao do editor do Power BI Desktop (gerada de novo ao abrir)
+**/.pbi/
+
