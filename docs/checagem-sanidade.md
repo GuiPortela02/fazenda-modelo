@@ -42,9 +42,9 @@ Total de erros documentados em lancamentos: 620 (fornecedor_variacao: 265, nao a
 
 | safra | bruto (com erros) | verdade (gabarito) | apos limpeza simples | diferenca | so valores nulos explicam? |
 |---|---|---|---|---|---|
-| 2024/25 | 111.901.513,84 | 111.082.218,50 | 110.877.028,67 | -205.189,83 | sim |
-| 2025/26 | 111.622.567,33 | 111.452.639,08 | 111.245.737,37 | -206.901,71 | sim |
-| 2026/27 | 39.547.065,50 | 39.423.879,53 | 39.417.590,03 | -6.289,50 | sim |
+| 2024/25 | 111.760.931,88 | 111.082.218,50 | 110.986.134,24 | -96.084,26 | sim |
+| 2025/26 | 112.052.775,43 | 111.452.639,08 | 111.412.524,98 | -40.114,10 | sim |
+| 2026/27 | 39.790.917,36 | 39.423.879,53 | 39.422.622,00 | -1.257,53 | sim |
 
 O bruto fica acima da verdade por causa das duplicidades; a limpeza simples (datas, valores, duplicidade) recupera a verdade, exceto pelos valores nulos (perdidos).
 

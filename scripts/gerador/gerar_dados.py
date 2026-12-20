@@ -574,6 +574,14 @@ def forn_de(conta, cat=None):
         return "Folha de pagamento"
     if conta == "2.05.001":
         return "Proprietarios arrendadores (contratos)"
+    fixo = {"1.04.001": "Consultoria Agro Horizonte", "1.04.002": "Laboratorio Solo Fertil", "2.01.002": "Lubrificantes do Cerrado Ltda",
+            "2.02.001": "Mecanica Diesel Rondon Ltda", "2.02.002": "Pneus e Cia Centro-Oeste", "2.02.003": "Mecanica Diesel Rondon Ltda",
+            "2.03.002": "Agenciamento de Mao de Obra Safra Ltda", "2.03.003": "Restaurante e Alojamento Safra Ltda",
+            "3.02.001": "Escritorio Contabil Horizonte", "3.02.002": "Sistemas Agro TI Ltda", "3.02.003": "Telecom Centro-Oeste S.A.",
+            "3.02.004": "Concessionaria de Energia Centro-Oeste", "3.02.005": "Seguradora Rural Planalto",
+            "3.02.006": "Agencia de Viagens Cuiaba Tur", "3.03.001": "Tributos (ITR / IPTU)", "3.03.002": "Orgaos de licenciamento"}
+    if conta in fixo:
+        return fixo[conta]
     return str(rng.choice(FORN["geral"]))
 
 
