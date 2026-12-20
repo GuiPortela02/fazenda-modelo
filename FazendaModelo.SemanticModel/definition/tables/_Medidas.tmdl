@@ -622,6 +622,129 @@ table _Medidas
 		displayFolder: Desvio\Preço x quantidade
 		lineageTag: d14d15aa-dfa5-910a-31e7-aff0da69082a
 
+	/// Média simples do preço médio mensal de revenda da ANP, diesel S10, Mato Grosso, nos meses do filtro. Fonte: ANP (dado público). É sempre MT e S10, mesmo com filtro de UF ou produto.
+	measure 'Preço ANP diesel S10 MT' =
+			CALCULATE (
+			    AVERAGE ( fPrecoDiesel[preco_medio_revenda] ),
+			    fPrecoDiesel[uf] = "MT",
+			    fPrecoDiesel[produto] = "Diesel S10"
+			)
+		formatString: """R$"" #,0.000"" /l"""
+		displayFolder: Diesel
+		lineageTag: 6e40f32e-1030-220c-6b2f-6085a128dd5e
+
+	/// Litros de diesel apontados nas operações de campo (fOperacoes).
+	measure 'Litros de diesel' = SUM ( fOperacoes[litros_diesel] )
+		formatString: #,0 "l"
+		displayFolder: Diesel
+		lineageTag: e7e9e74d-413f-5463-39c1-d6a6c42c4fbb
+
+	/// Realizado da conta 2.01.001 (Diesel S10).
+	measure 'Diesel realizado R$' = CALCULATE ( [Realizado], KEEPFILTERS ( dConta[cod_conta] = "2.01.001" ) )
+		formatString: "R$" #,0.00
+		displayFolder: Diesel
+		lineageTag: e06368d7-7bc6-3ea7-be64-15f17821fa93
+
+	/// Orçado da conta 2.01.001 (Diesel S10).
+	measure 'Diesel orçado R$' = CALCULATE ( [Orçado], KEEPFILTERS ( dConta[cod_conta] = "2.01.001" ) )
+		formatString: "R$" #,0.00
+		displayFolder: Diesel
+		lineageTag: 5e73a431-e0ff-c783-19ab-8f4135336520
+
+	/// Diesel realizado R$ dividido pelos litros apontados (preço médio pago). Em branco com filtro de talhão, atividade ou centro de custo (o valor do ERP não tem talhão nem atividade).
+	measure 'Custo do diesel por litro' =
+			IF (
+			    NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dAtividade ) || ISFILTERED ( dCentroCusto ) ),
+			    DIVIDE ( [Diesel realizado R$], [Litros de diesel] )
+			)
+		formatString: """R$"" #,0.000"" /l"""
+		displayFolder: Diesel
+		lineageTag: 6efcf290-004e-2e0d-f3b5-c58c9ba99bd7
+
+	/// Custo do diesel por litro menos o preço médio de revenda ANP (S10, MT) no mesmo período. Negativo = a fazenda pagou menos que a bomba.
+	measure 'Preço pago vs ANP S10 MT (R$/l)' =
+			VAR Pago = [Custo do diesel por litro]
+			VAR Anp = [Preço ANP diesel S10 MT]
+			RETURN
+			    IF ( NOT ISBLANK ( Pago ) && NOT ISBLANK ( Anp ), Pago - Anp )
+		formatString: """R$"" #,0.000"" /l"""
+		displayFolder: Diesel
+		lineageTag: ce3fb291-120c-868d-d5f1-60c68393366c
+
+	/// Litros de diesel apontados por hectare plantado. Funciona também por talhão.
+	measure 'Diesel por ha' = DIVIDE ( [Litros de diesel], [Área plantada (ha)] )
+		formatString: #,0.0 "l/ha"
+		displayFolder: Diesel
+		lineageTag: 64cf5a88-791e-e4d4-b42b-00a262898314
+
+	/// Orçado do diesel nos meses fechados dividido pelo preço orçado da safra (premissa DIESEL de fPremissas).
+	measure 'Litros orçados (meses fechados)' =
+			VAR Resultado =
+			    SUMX (
+			        VALUES ( dCalendario[AnoSafra] ),
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR PrecoOrc =
+			            CALCULATE (
+			                AVERAGE ( fPremissas[preco_unitario] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                fPremissas[cod_item] = "DIESEL"
+			            )
+			        VAR Orc = CALCULATE ( [Diesel orçado R$], KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        RETURN
+			            DIVIDE ( Orc, PrecoOrc )
+			    )
+			RETURN
+			    IF ( NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dAtividade ) || ISFILTERED ( dCentroCusto ) ), Resultado )
+		formatString: #,0 "l"
+		displayFolder: Diesel
+		lineageTag: 82330b25-6681-8e43-35e6-e1f14bb29a88
+
+	/// Parte do desvio do diesel causada por preço: (preço pago por litro - preço orçado) x litros apontados. Meses fechados. Efeito preço + efeito quantidade = diesel realizado - diesel orçado.
+	measure 'Efeito preço diesel R$' =
+			VAR Resultado =
+			    SUMX (
+			        VALUES ( dCalendario[AnoSafra] ),
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR PrecoOrc =
+			            CALCULATE (
+			                AVERAGE ( fPremissas[preco_unitario] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                fPremissas[cod_item] = "DIESEL"
+			            )
+			        VAR Litros = CALCULATE ( [Litros de diesel], KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        VAR Valor = CALCULATE ( [Diesel realizado R$], KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        RETURN
+			            IF ( NOT ISBLANK ( PrecoOrc ), Valor - PrecoOrc * Litros )
+			    )
+			RETURN
+			    IF ( NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dAtividade ) || ISFILTERED ( dCentroCusto ) ), Resultado )
+		formatString: "R$" #,0.00
+		displayFolder: Diesel
+		lineageTag: 7a81318d-f431-5705-2ecb-c156758f97fb
+
+	/// Parte do desvio do diesel causada por litros: (litros apontados - litros orçados) x preço orçado. Meses fechados.
+	measure 'Efeito quantidade diesel R$' =
+			VAR Resultado =
+			    SUMX (
+			        VALUES ( dCalendario[AnoSafra] ),
+			        VAR Safra = dCalendario[AnoSafra]
+			        VAR PrecoOrc =
+			            CALCULATE (
+			                AVERAGE ( fPremissas[preco_unitario] ),
+			                REMOVEFILTERS ( dCalendario ), dCalendario[AnoSafra] = Safra,
+			                fPremissas[cod_item] = "DIESEL"
+			            )
+			        VAR Litros = CALCULATE ( [Litros de diesel], KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        VAR Orc = CALCULATE ( [Diesel orçado R$], KEEPFILTERS ( dCalendario[MesFechado] = TRUE () ) )
+			        RETURN
+			            IF ( NOT ISBLANK ( PrecoOrc ), PrecoOrc * Litros - Orc )
+			    )
+			RETURN
+			    IF ( NOT ( ISFILTERED ( dTalhao ) || ISFILTERED ( dAtividade ) || ISFILTERED ( dCentroCusto ) ), Resultado )
+		formatString: "R$" #,0.00
+		displayFolder: Diesel
+		lineageTag: b30f09a3-4709-01f8-5813-6d868142a808
+
 	column 'Coluna oculta'
 		isHidden
 		lineageTag: c613ebba-2f3d-7689-50cf-15bfba60015d
