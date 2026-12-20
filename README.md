@@ -14,10 +14,14 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 | F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita e aprovada** |
 | F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita e aprovada** |
 | F4 | Medidas DAX: tabela `_Medidas` (52 medidas em pastas), orcado x realizado, acumulado da safra, safra anterior, R$/ha com rateio separado, preco x quantidade dos insumos, diesel S10 MT | **feita e aprovada** |
-| F5 | Relatorio visual para a diretoria: 5 paginas (uma pergunta por pagina), tema "Dados no Agro - Solo e Sinal", prints em `docs/prints/` | **feita** (local, 106 conferencias de numeros OK + modelo 73 OK; aguardando aprovacao) |
-| F6+ | Documentacao final e publicacao | a fazer |
+| F5 | Relatorio visual para a diretoria: 5 paginas (uma pergunta por pagina), tema "Dados no Agro - Solo e Sinal", prints em `docs/prints/` | **feita e aprovada** (106 conferencias de numeros OK + modelo 73 OK) |
+| F6 | Preparacao para publicar: autoria, README, varredura, rascunho em [docs/publicacao.md](docs/publicacao.md) | **feita** (aguardando o autor publicar) |
 
-Repositorio **local**: ainda nao publicado.
+Repositorio **local**: ainda nao publicado no GitHub.
+
+## Objetivo
+
+Mostrar, passo a passo e com arquivos que voce pode abrir, como sair de um export de ERP sujo ate um relatorio de custos para a diretoria: gerar e limpar os dados (Power Query), modelar em estrela, escrever as medidas (DAX) e contar a historia pelos desvios (orcado x realizado, preco x quantidade). Tudo versionavel em Git (formato PBIP, arquivos de texto).
 
 ## O relatorio
 
@@ -79,10 +83,22 @@ scripts/validacao/             exportar_tabelas.ps1 + validar_f2.py (Power Query
 docs/                          premissas, dicionario, erros injetados, checagem, ambiente, power-query, validacao-f2, modelo, validacao-f3, medidas, validacao-f4, relatorio, validacao-f5, prints/, gabarito/
 ```
 
-## Como reproduzir os dados
+## Como reproduzir
 
-Ver [docs/ambiente.md](docs/ambiente.md). Resumo: `pip install -r scripts/gerador/requirements.txt`, depois `python scripts/gerador/gerar_dados.py`.
-A saida e identica a cada execucao (semente fixa).
+**Dados** (Python 3.12):
+
+```powershell
+pip install -r scripts/gerador/requirements.txt
+python scripts/gerador/gerar_dados.py
+```n
+A saida e identica a cada execucao (semente fixa). Detalhes em [docs/ambiente.md](docs/ambiente.md).
+
+**Validacoes** (Windows, com o projeto aberto no Power BI Desktop e o `pPastaDados` ajustado). Comandos e criterios em [docs/validacao-f2.md](docs/validacao-f2.md), [docs/validacao-f3.md](docs/validacao-f3.md) e [docs/validacao-f5.md](docs/validacao-f5.md):
+
+```powershell
+powershell -File scripts/validacao/validar_modelo.ps1        # modelo: 73 testes
+python scripts/validacao/conferir_relatorio.py              # numeros do relatorio x medidas: 106 conferencias
+```
 
 ## Documentacao
 
