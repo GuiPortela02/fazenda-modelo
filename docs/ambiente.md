@@ -22,8 +22,27 @@ python checagem.py       # confere tudo e grava docs/checagem-sanidade.md
 python gerar_docs.py     # regera docs/premissas.md e docs/erros-injetados.md
 ```
 
-## A preencher na Fase F2 (PBIP / TMDL)
+## Fase F2 (Power Query, PBIP / TMDL) - 20/12/2026
 
-- [ ] Versao exata do Power BI Desktop usada para salvar o PBIP.
-- [ ] Foi preciso ativar algum recurso em **Opcoes > Recursos de visualizacao** (por exemplo, "Salvar como projeto do Power BI (.pbip)" e "Armazenar modelo semantico no formato TMDL")? Registrar quais e se o botao continuava marcado como "(visualizacao)" naquela versao.
-- [ ] Nao escrever em README, docs ou posts que PBIP/TMDL e "GA" (disponibilidade geral) sem confirmar nas notas de versao oficiais da Microsoft; as fontes divergem.
+| Item | Versao / situacao |
+|---|---|
+| Power BI Desktop | **2.155.756.0 (26.06)**, interface em portugues, 64 bits |
+| Formato do projeto | PBIP com modelo semantico em **TMDL** (`definition.pbism` versao 4.2) e relatorio em **PBIR** (`definition.pbir` versao 4.0) |
+| Python / pandas (so para a validacao) | 3.12.10 / 3.1.2 |
+| PowerShell | 5.1 (Windows) |
+
+**Recursos de visualizacao (Opcoes > Recursos de visualizacao), conferido nesta versao:**
+
+- Nao foi preciso ativar nada: ao salvar pela primeira vez, o Desktop ja ofereceu "Arquivos de projeto do Power BI (*.pbip)" e gravou em TMDL e PBIR por padrao.
+- As tres opcoes continuam **listadas nessa pagina**, que diz que os recursos "estao disponiveis para teste" e "podem ser alterados ou removidos em versoes futuras", e **ja vem marcadas**:
+  - "Opcao de salvar projeto do Power BI (.pbip)"
+  - "Armazenar modelo semantico usando o formato TMDL"
+  - "Armazene relatorios usando formato de metadados aprimorado (PBIR)"
+- Nesta tela as opcoes nao trazem o texto "(visualizacao)" ao lado; o aviso e o da pagina inteira. **Nao ha confirmacao de "disponibilidade geral (GA)"**: por isso README, docs e posts nao devem usar a sigla GA para PBIP/TMDL.
+
+Reproduzir a validacao (com `FazendaModelo.pbip` aberto no Desktop):
+
+```
+powershell -File scripts/validacao/exportar_tabelas.ps1 -Atualizar -Saida "$env:TEMP\fazenda_tsv"
+python -I scripts/validacao/validar_f2.py "$env:TEMP\fazenda_tsv"
+```
