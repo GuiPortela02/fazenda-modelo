@@ -12,7 +12,7 @@ Projeto aberto de **analise de custos agricolas em Power BI**, com dados 100% fi
 |---|---|---|
 | F1 | Cenario e dados (gerador, `data/raw/`, premissas, dicionario, checagem) | **feita e aprovada** |
 | F2 | Power Query: carga, limpeza dos erros injetados, calendario de ano-safra (projeto PBIP/TMDL) | **feita e aprovada** |
-| F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita** (local, 73 testes OK; aguardando aprovacao) |
+| F3 | Modelo semantico: relacionamentos em estrela, `SEM CADASTRO`, formatos, pastas, descricoes | **feita e aprovada** |
 | F4 | Medidas DAX: tabela `_Medidas` (52 medidas em pastas), orcado x realizado, acumulado da safra, safra anterior, R$/ha com rateio separado, preco x quantidade dos insumos, diesel S10 MT | **feita e aprovada** |
 | F5 | Relatorio visual para a diretoria: 5 paginas (uma pergunta por pagina), tema "Dados no Agro - Solo e Sinal", prints em `docs/prints/` | **feita** (local, 106 conferencias de numeros OK + modelo 73 OK; aguardando aprovacao) |
 | F6+ | Documentacao final e publicacao | a fazer |
